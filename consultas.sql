@@ -1,188 +1,270 @@
--- Preparar y verificar el inventario
-USE mini_mundo_almacen;
+-- Ejecutar almacen.sql y luego wms_extension.sql antes de usar estas consultas.
+-- Los marcadores -- @tab: se usan para organizar la ventana Java.
 
--- Preparar el inventario
-INSERT IGNORE INTO inventario (id_almacen, id_producto, cantidad)
-SELECT alma.id_almacen, prod.id_producto, 0
-FROM almacen AS alma
-CROSS JOIN producto AS prod;
+-- @tab: Resumen del sistema
+SELECT 'Almacenes' AS entidad, COUNT(*) AS registros FROM almacen
+UNION ALL SELECT 'Sectores', COUNT(*) FROM sector
+UNION ALL SELECT 'Empleados', COUNT(*) FROM empleado
+UNION ALL SELECT 'Ubicaciones', COUNT(*) FROM ubicacion
+UNION ALL SELECT 'Productos', COUNT(*) FROM producto
+UNION ALL SELECT 'Lotes', COUNT(*) FROM lote
+UNION ALL SELECT 'Inventario por ubicación', COUNT(*) FROM inventario
+UNION ALL SELECT 'Movimientos', COUNT(*) FROM movimiento
+UNION ALL SELECT 'Documentos contables', COUNT(*) FROM documento_contable
+UNION ALL SELECT 'Pagos', COUNT(*) FROM pago
+UNION ALL SELECT 'Guías de despacho', COUNT(*) FROM guia_despacho
+UNION ALL SELECT 'Auditorías', COUNT(*) FROM auditoria_inventario
+ORDER BY entidad;
 
--- Verificar
-SELECT COUNT(*) AS total_productos
-FROM producto;
-
-SELECT COUNT(*) AS filas_de_inventario
-FROM inventario;
--- Consultar el catálogo de productos
+-- @tab: Catálogo y relaciones
 SELECT
-    prod.id_producto,
-    prod.nombre AS nombre_producto,
-    cate.nombre AS nombre_categoria,
-    prov.nombre AS nombre_proveedor,
-    prov.telefono AS telefono_proveedor,
-    prod.precio_unitario,
-    prod.stock_minimo
-FROM producto AS prod
-INNER JOIN categoria AS cate
-    ON cate.id_categoria = prod.id_categoria
-INNER JOIN proveedor AS prov
-    ON prov.id_proveedor = prod.id_proveedor
-ORDER BY cate.nombre, prod.nombre;
+    p.id_producto,
+    p.nombre AS producto,
+    p.descripcion,
+    c.nombre AS categoria,
+    pr.nombre AS proveedor,
+    pr.telefono AS telefono_proveedor,
+    p.precio_unitario,
+    p.stock_minimo
+FROM producto AS p
+JOIN categoria AS c ON c.id_categoria = p.id_categoria
+JOIN proveedor AS pr ON pr.id_proveedor = p.id_proveedor
+ORDER BY c.nombre, p.nombre;
 
--- Ver qué empleados trabajan en cada almacén
-
+-- @tab: Personal por sector y almacén
 SELECT
-    alma.nombre AS nombre_almacen,
-    empl.id_empleado,
-    CONCAT(empl.nombre, ' ', empl.apellido) AS nombre_empleado,
-    empl.cargo,
-    empl.telefono
-FROM almacen AS alma
-LEFT JOIN empleado AS empl
-    ON empl.id_almacen = alma.id_almacen
-ORDER BY alma.id_almacen, empl.id_empleado;
+    s.nombre AS sector,
+    CONCAT(e.nombre, ' ', e.apellido) AS empleado,
+    e.cargo,
+    e.telefono,
+    a.nombre AS almacen,
+    a.direccion
+FROM empleado AS e
+JOIN sector AS s ON s.id_sector = e.id_sector
+JOIN almacen AS a ON a.id_almacen = e.id_almacen
+ORDER BY s.nombre, a.nombre, e.apellido, e.nombre;
 
--- Revisar las existencias de un almacén
-
+-- @tab: Ubicaciones físicas
 SELECT
-    alma.nombre AS nombre_almacen,
-    prod.id_producto,
-    prod.nombre AS nombre_producto,
-    inve.cantidad AS unidades_disponibles,
-    prod.stock_minimo
-FROM inventario AS inve
-INNER JOIN almacen AS alma
-    ON alma.id_almacen = inve.id_almacen
-INNER JOIN producto AS prod
-    ON prod.id_producto = inve.id_producto
-WHERE alma.id_almacen = 1
-ORDER BY prod.nombre;
+    a.nombre AS almacen,
+    u.id_ubicacion,
+    u.pasillo,
+    u.estanteria,
+    u.nivel,
+    u.bin,
+    u.codigo_barras
+FROM ubicacion AS u
+JOIN almacen AS a ON a.id_almacen = u.id_almacen
+ORDER BY a.nombre, u.pasillo, u.estanteria, u.nivel, u.bin;
 
--- Detectar productos que hay que reponer
-
+-- @tab: Inventario por ubicación
 SELECT
-    prod.id_producto,
-    prod.nombre AS nombre_producto,
-    prod.stock_minimo,
-    COALESCE(SUM(inve.cantidad), 0) AS existencias_totales,
-    GREATEST(
-        prod.stock_minimo - COALESCE(SUM(inve.cantidad), 0),
-        0
-    ) AS unidades_para_llegar_al_minimo
-FROM producto AS prod
-LEFT JOIN inventario AS inve
-    ON inve.id_producto = prod.id_producto
+    a.nombre AS almacen,
+    u.pasillo,
+    u.estanteria,
+    u.nivel,
+    u.bin,
+    p.nombre AS producto,
+    l.numero_lote,
+    l.fecha_vencimiento,
+    es.nombre AS estado_stock,
+    es.permite_venta,
+    i.cantidad_existente
+FROM inventario AS i
+JOIN almacen AS a ON a.id_almacen = i.id_almacen
+JOIN ubicacion AS u
+  ON u.id_ubicacion = i.id_ubicacion
+ AND u.id_almacen = i.id_almacen
+JOIN producto AS p ON p.id_producto = i.id_producto
+LEFT JOIN lote AS l
+  ON l.id_lote = i.id_lote
+ AND l.id_producto = i.id_producto
+JOIN estado_stock AS es ON es.id_estado = i.id_estado
+ORDER BY a.nombre, u.pasillo, u.estanteria, p.nombre;
+
+-- @tab: Lotes y vencimientos
+SELECT
+    p.nombre AS producto,
+    l.numero_lote,
+    l.fecha_fabricacion,
+    l.fecha_vencimiento,
+    l.estado_calidad,
+    COALESCE(SUM(i.cantidad_existente), 0) AS unidades_en_inventario
+FROM lote AS l
+JOIN producto AS p ON p.id_producto = l.id_producto
+LEFT JOIN inventario AS i
+  ON i.id_lote = l.id_lote
+ AND i.id_producto = l.id_producto
 GROUP BY
-    prod.id_producto,
-    prod.nombre,
-    prod.stock_minimo
-HAVING COALESCE(SUM(inve.cantidad), 0) <= prod.stock_minimo
-ORDER BY prod.nombre;
+    p.id_producto, p.nombre, l.id_lote, l.numero_lote,
+    l.fecha_fabricacion, l.fecha_vencimiento, l.estado_calidad
+ORDER BY l.fecha_vencimiento, p.nombre;
 
--- Consultar los movimientos y sus productos
+-- @tab: Reposición
+SELECT
+    a.nombre AS almacen,
+    p.id_producto,
+    p.nombre AS producto,
+    r.stock_minimo,
+    r.punto_reorden,
+    r.stock_maximo,
+    COALESCE(SUM(CASE WHEN es.permite_venta THEN i.cantidad_existente ELSE 0 END), 0)
+        AS stock_vendible
+FROM regla_reorden AS r
+JOIN almacen AS a ON a.id_almacen = r.id_almacen
+JOIN producto AS p ON p.id_producto = r.id_producto
+LEFT JOIN inventario AS i
+  ON i.id_almacen = r.id_almacen
+ AND i.id_producto = r.id_producto
+LEFT JOIN estado_stock AS es ON es.id_estado = i.id_estado
+GROUP BY
+    a.id_almacen, a.nombre, p.id_producto, p.nombre,
+    r.stock_minimo, r.punto_reorden, r.stock_maximo
+HAVING stock_vendible <= r.punto_reorden
+ORDER BY a.nombre, p.nombre;
+
+-- @tab: Movimientos y detalle
+SELECT
+    m.id_movimiento,
+    m.fecha,
+    m.tipo_movimiento,
+    a.nombre AS almacen,
+    CONCAT(e.nombre, ' ', e.apellido) AS empleado_responsable,
+    p.nombre AS producto,
+    d.cantidad,
+    d.valor_unitario,
+    d.impuesto_pct,
+    ROUND(d.cantidad * d.valor_unitario * (1 + d.impuesto_pct / 100), 2) AS total_linea
+FROM movimiento AS m
+JOIN almacen AS a ON a.id_almacen = m.id_almacen
+JOIN empleado AS e
+  ON e.id_empleado = m.id_empleado
+ AND e.id_almacen = m.id_almacen
+JOIN detalle_movimiento AS d ON d.id_movimiento = m.id_movimiento
+JOIN producto AS p ON p.id_producto = d.id_producto
+ORDER BY m.fecha DESC, m.id_movimiento DESC, d.id_detalle;
+
+-- @tab: Documentos y pagos
+SELECT
+    dc.tipo_documento,
+    dc.numero_documento,
+    dc.fecha_emision,
+    dc.fecha_vencimiento,
+    dc.estado,
+    pr.nombre AS proveedor,
+    cl.nombre AS cliente,
+    m.id_movimiento,
+    CONCAT(e.nombre, ' ', e.apellido) AS registrado_por,
+    COALESCE(SUM(pg.monto), 0) AS total_pagado
+FROM documento_contable AS dc
+LEFT JOIN proveedor AS pr ON pr.id_proveedor = dc.id_proveedor
+LEFT JOIN cliente AS cl ON cl.id_cliente = dc.id_cliente
+LEFT JOIN movimiento AS m ON m.id_movimiento = dc.id_movimiento
+JOIN empleado AS e ON e.id_empleado = dc.id_empleado_registro
+LEFT JOIN pago AS pg ON pg.id_documento = dc.id_documento
+GROUP BY
+    dc.id_documento, dc.tipo_documento, dc.numero_documento,
+    dc.fecha_emision, dc.fecha_vencimiento, dc.estado,
+    pr.nombre, cl.nombre, m.id_movimiento, e.nombre, e.apellido
+ORDER BY dc.fecha_emision DESC, dc.id_documento DESC;
+
+-- @tab: Despachos y bitácora
+SELECT
+    g.id_guia,
+    dc.numero_documento,
+    g.transportista,
+    g.numero_guia_seguimiento,
+    g.estado_envio,
+    g.bultos,
+    g.peso_kg,
+    g.fecha_despacho,
+    CONCAT(e.nombre, ' ', e.apellido) AS preparado_por
+FROM guia_despacho AS g
+JOIN documento_contable AS dc ON dc.id_documento = g.id_documento
+JOIN empleado AS e ON e.id_empleado = g.id_empleado_preparador
+ORDER BY g.fecha_despacho DESC, g.id_guia DESC;
 
 SELECT
-    movi.id_movimiento,
-    movi.fecha,
-    movi.tipo,
-    alma.nombre AS nombre_almacen,
-    CONCAT(empl.nombre, ' ', empl.apellido) AS empleado_responsable,
-    prod.id_producto,
-    prod.nombre AS nombre_producto,
-    deta.cantidad
-FROM movimiento AS movi
-INNER JOIN almacen AS alma
-    ON alma.id_almacen = movi.id_almacen
-INNER JOIN empleado AS empl
-    ON empl.id_empleado = movi.id_empleado
-   AND empl.id_almacen = movi.id_almacen
-INNER JOIN detalle_movimiento AS deta
-    ON deta.id_movimiento = movi.id_movimiento
-INNER JOIN producto AS prod
-    ON prod.id_producto = deta.id_producto
-ORDER BY movi.fecha DESC, movi.id_movimiento DESC;
+    l.fecha_hora,
+    CONCAT(e.nombre, ' ', e.apellido) AS empleado,
+    l.accion,
+    l.tabla_afectada,
+    l.id_registro_afectado,
+    l.detalle_cambio
+FROM log_historico AS l
+JOIN empleado AS e ON e.id_empleado = l.id_empleado
+ORDER BY l.fecha_hora DESC, l.id_log DESC;
 
--- Resumir los movimientos por mes
-
+-- @tab: Auditorías de inventario
 SELECT
-    DATE_FORMAT(movi.fecha, '%Y-%m') AS periodo,
-    SUM(CASE WHEN movi.tipo = 'ENTRADA' THEN 1 ELSE 0 END) AS cantidad_entradas,
-    SUM(CASE WHEN movi.tipo = 'SALIDA' THEN 1 ELSE 0 END) AS cantidad_salidas,
-    COUNT(*) AS total_movimientos
-FROM movimiento AS movi
-GROUP BY DATE_FORMAT(movi.fecha, '%Y-%m')
-ORDER BY periodo;
+    ai.id_auditoria,
+    ai.fecha_auditoria,
+    ai.tipo,
+    ai.estado,
+    CONCAT(e.nombre, ' ', e.apellido) AS auditor,
+    u.codigo_barras,
+    p.nombre AS producto,
+    aid.cantidad_sistema,
+    aid.cantidad_fisica,
+    aid.diferencia
+FROM auditoria_inventario AS ai
+JOIN empleado AS e ON e.id_empleado = ai.id_empleado_auditor
+LEFT JOIN auditoria_inventario_detalle AS aid
+    ON aid.id_auditoria = ai.id_auditoria
+LEFT JOIN ubicacion AS u ON u.id_ubicacion = aid.id_ubicacion
+LEFT JOIN producto AS p ON p.id_producto = aid.id_producto
+ORDER BY ai.fecha_auditoria DESC, ai.id_auditoria, aid.id_detalle_auditoria;
 
--- Registrar una entrada de productos
+-- @tab: Comprobación de relaciones
+SELECT 'empleados sin sector' AS verificacion, COUNT(*) AS inconsistencias
+FROM empleado AS e LEFT JOIN sector AS s ON s.id_sector = e.id_sector
+WHERE s.id_sector IS NULL
+UNION ALL
+SELECT 'ubicaciones sin almacén', COUNT(*)
+FROM ubicacion AS u LEFT JOIN almacen AS a ON a.id_almacen = u.id_almacen
+WHERE a.id_almacen IS NULL
+UNION ALL
+SELECT 'productos sin categoría', COUNT(*)
+FROM producto AS p LEFT JOIN categoria AS c ON c.id_categoria = p.id_categoria
+WHERE c.id_categoria IS NULL
+UNION ALL
+SELECT 'productos sin proveedor', COUNT(*)
+FROM producto AS p LEFT JOIN proveedor AS pr ON pr.id_proveedor = p.id_proveedor
+WHERE pr.id_proveedor IS NULL
+UNION ALL
+SELECT 'inventario con ubicación de otro almacén', COUNT(*)
+FROM inventario AS i
+LEFT JOIN ubicacion AS u
+  ON u.id_ubicacion = i.id_ubicacion
+ AND u.id_almacen = i.id_almacen
+WHERE u.id_ubicacion IS NULL
+UNION ALL
+SELECT 'inventario con lote de otro producto', COUNT(*)
+FROM inventario AS i
+JOIN lote AS l ON l.id_lote = i.id_lote
+WHERE l.id_producto <> i.id_producto;
 
-START TRANSACTION;
-
-INSERT INTO movimiento
-    (tipo, fecha, observacion, id_almacen, id_empleado)
-VALUES
-    ('ENTRADA', CURDATE(), 'Compra de prueba', 1, 1);
-
-SET @id_movimiento = LAST_INSERT_ID();
-
-INSERT INTO detalle_movimiento
-    (id_movimiento, id_producto, cantidad)
-VALUES
-    (@id_movimiento, 1, 50),
-    (@id_movimiento, 2, 30);
-
-UPDATE inventario
-SET cantidad = cantidad + CASE id_producto
-    WHEN 1 THEN 50
-    WHEN 2 THEN 30
-END
-WHERE id_almacen = 1
-  AND id_producto IN (1, 2);
-
-COMMIT;
-
--- Registrar una salida comprobando existencias
-
-START TRANSACTION;
-
+-- @tab: Diccionario de tablas y tipos
 SELECT
-    prod.id_producto,
-    prod.nombre AS producto,
-    inve.cantidad AS unidades_disponibles
-FROM inventario AS inve
-INNER JOIN producto AS prod
-    ON prod.id_producto = inve.id_producto
-WHERE inve.id_almacen = 1
-  AND inve.id_producto IN (1, 2)
-FOR UPDATE;
+    c.table_name AS tabla,
+    c.ordinal_position AS posicion,
+    c.column_name AS columna,
+    c.column_type AS tipo_dato,
+    c.is_nullable AS admite_null,
+    c.column_key AS tipo_clave,
+    c.column_default AS valor_predeterminado
+FROM information_schema.columns AS c
+WHERE c.table_schema = DATABASE()
+ORDER BY c.table_name, c.ordinal_position;
 
-
-
--- revision y verificacion de transaccion
-
-INSERT INTO movimiento
-    (tipo, fecha, observacion, id_almacen, id_empleado)
-VALUES
-    ('SALIDA', CURDATE(), 'Despacho de prueba', 1, 2);
-
-SET @id_salida = LAST_INSERT_ID();
-
-INSERT INTO detalle_movimiento
-    (id_movimiento, id_producto, cantidad)
-VALUES
-    (@id_salida, 1, 5),
-    (@id_salida, 2, 3);
-
-UPDATE inventario
-SET cantidad = cantidad - 5
-WHERE id_almacen = 1
-  AND id_producto = 1;
-
-UPDATE inventario
-SET cantidad = cantidad - 3
-WHERE id_almacen = 1
-  AND id_producto = 2;
-
-COMMIT;
-
--- si no funciona ejecutar
--- ROLLBACK;
+-- @tab: Claves foráneas
+SELECT
+    k.table_name AS tabla,
+    k.column_name AS columna,
+    k.constraint_name AS nombre_relacion,
+    k.referenced_table_name AS tabla_referenciada,
+    k.referenced_column_name AS columna_referenciada
+FROM information_schema.key_column_usage AS k
+WHERE k.table_schema = DATABASE()
+  AND k.referenced_table_name IS NOT NULL
+ORDER BY k.table_name, k.constraint_name, k.ordinal_position;
