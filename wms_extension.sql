@@ -89,8 +89,9 @@ CREATE TABLE estado_stock (
 INSERT INTO estado_stock (id_estado, nombre, permite_venta)
 VALUES
     (1, 'DISPONIBLE', TRUE),
-    (2, 'CUARENTENA', FALSE),
-    (3, 'DANADO', FALSE);
+    (2, 'DANADO', FALSE),
+    (3, 'RESERVADO', FALSE),
+    (4, 'CUARENTENA', FALSE);
 
 CREATE TABLE regla_reorden (
     id_regla BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

@@ -1,5 +1,5 @@
 -- Ejecutar almacen.sql y luego wms_extension.sql antes de usar estas consultas.
--- Los marcadores -- @tab: se usan para organizar la ventana Java.
+-- Los marcadores -- @tab: organizan las pestañas de la interfaz web.
 
 -- @tab: Resumen del sistema
 SELECT 'Almacenes' AS entidad, COUNT(*) AS registros FROM almacen
@@ -100,7 +100,7 @@ GROUP BY
     l.fecha_fabricacion, l.fecha_vencimiento, l.estado_calidad
 ORDER BY l.fecha_vencimiento, p.nombre;
 
--- @tab: Reposición
+-- @tab: Alerta de stock crítico
 SELECT
     a.nombre AS almacen,
     p.id_producto,
@@ -109,7 +109,12 @@ SELECT
     r.punto_reorden,
     r.stock_maximo,
     COALESCE(SUM(CASE WHEN es.permite_venta THEN i.cantidad_existente ELSE 0 END), 0)
-        AS stock_vendible
+        AS stock_actual,
+    GREATEST(
+        r.punto_reorden
+        - COALESCE(SUM(CASE WHEN es.permite_venta THEN i.cantidad_existente ELSE 0 END), 0),
+        0
+    ) AS cantidad_a_reponer
 FROM regla_reorden AS r
 JOIN almacen AS a ON a.id_almacen = r.id_almacen
 JOIN producto AS p ON p.id_producto = r.id_producto
@@ -120,8 +125,35 @@ LEFT JOIN estado_stock AS es ON es.id_estado = i.id_estado
 GROUP BY
     a.id_almacen, a.nombre, p.id_producto, p.nombre,
     r.stock_minimo, r.punto_reorden, r.stock_maximo
-HAVING stock_vendible <= r.punto_reorden
+HAVING stock_actual <= r.punto_reorden
 ORDER BY a.nombre, p.nombre;
+
+-- @tab: Picking FEFO
+SELECT
+    p.nombre AS producto,
+    l.numero_lote,
+    l.fecha_vencimiento,
+    DATEDIFF(l.fecha_vencimiento, CURRENT_DATE) AS dias_para_vencer,
+    u.pasillo,
+    u.estanteria,
+    u.nivel,
+    u.bin AS ubicacion_fisica,
+    i.cantidad_existente,
+    es.nombre AS estado_stock
+FROM inventario AS i
+JOIN producto AS p ON p.id_producto = i.id_producto
+JOIN lote AS l
+  ON l.id_lote = i.id_lote
+ AND l.id_producto = i.id_producto
+JOIN ubicacion AS u
+  ON u.id_ubicacion = i.id_ubicacion
+ AND u.id_almacen = i.id_almacen
+JOIN estado_stock AS es ON es.id_estado = i.id_estado
+WHERE es.permite_venta = TRUE
+  AND i.cantidad_existente > 0
+  AND l.fecha_vencimiento IS NOT NULL
+  AND l.fecha_vencimiento >= CURRENT_DATE
+ORDER BY l.fecha_vencimiento, p.nombre, u.pasillo, u.estanteria, u.nivel, u.bin;
 
 -- @tab: Movimientos y detalle
 SELECT

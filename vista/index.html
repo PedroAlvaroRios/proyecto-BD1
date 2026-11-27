@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>WMS | Mini Mundo Almacén</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">W</div>
+      <div>
+        <p class="eyebrow">MINI MUNDO · OPERACIONES</p>
+        <h1>Gestión de almacén</h1>
+      </div>
+    </div>
+    <div class="connection-state">
+      <span id="statusDot" class="status-dot"></span>
+      <span id="connectionStatus" role="status">Comprobando conexión</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">CENTRO DE CONTROL</p>
+        <h2>Inventario con trazabilidad</h2>
+        <p class="muted">Consulta existencias, ubicaciones, lotes, movimientos y relaciones de la base WMS.</p>
+      </div>
+      <div class="read-only-badge"><span aria-hidden="true">●</span> Consultas de solo lectura</div>
+    </section>
+
+    <section class="connection-card card" aria-labelledby="connectTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BASE DE DATOS</p>
+          <h2 id="connectTitle">Conexión MySQL</h2>
+        </div>
+        <span class="local-badge">Servidor local</span>
+      </div>
+      <form id="connectForm" class="connection-form">
+        <label>Servidor
+          <input name="host" autocomplete="url" required value="localhost">
+        </label>
+        <label>Puerto
+          <input name="port" inputmode="numeric" required value="3306">
+        </label>
+        <label>Base de datos
+          <input name="database" required value="mini_mundo_almacen">
+        </label>
+        <label>Usuario
+          <input name="username" autocomplete="username" required value="root">
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" autocomplete="current-password">
+        </label>
+        <button id="connectButton" class="button button-primary" type="submit">Conectar</button>
+      </form>
+      <p class="form-help">La contraseña se usa para establecer la conexión y no se guarda en el navegador ni en el repositorio.</p>
+    </section>
+
+    <section class="workspace card" aria-labelledby="queriesTitle">
+      <div class="section-heading workspace-heading">
+        <div>
+          <p class="eyebrow">EXPLORADOR WMS</p>
+          <h2 id="queriesTitle">Consultas y relaciones</h2>
+        </div>
+        <span id="queryCount" class="muted"></span>
+      </div>
+      <div id="queryTabs" class="query-tabs" role="tablist" aria-label="Consultas disponibles"></div>
+      <section id="queryPanel" class="query-panel" aria-live="polite">
+        <div class="query-description">
+          <div>
+            <p class="eyebrow">CONSULTA SELECCIONADA</p>
+            <h3 id="queryTitle">Cargando consultas…</h3>
+          </div>
+          <button id="runButton" class="button button-primary" type="button" disabled>
+            <span aria-hidden="true">▶</span> Ejecutar consulta
+          </button>
+        </div>
+        <details class="sql-details">
+          <summary>Ver SQL</summary>
+          <pre><code id="sqlText"></code></pre>
+        </details>
+        <div id="resultArea" class="result-area">
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <strong>Resultados de la consulta</strong>
+            <span>Conéctate y selecciona «Ejecutar consulta» para cargar datos.</span>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <span>WMS Mini Mundo Almacén</span>
+    <span>Conexión limitada a este equipo · Consultas SELECT</span>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

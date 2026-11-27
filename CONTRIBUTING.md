@@ -5,7 +5,7 @@
 - MySQL 8.0.16 o posterior. El esquema utiliza restricciones `CHECK`.
 - Una cuenta de MySQL con permisos para crear la base de datos y sus tablas.
 - Para importar `productos.csv`, el cliente y el servidor MySQL deben permitir `LOAD DATA LOCAL INFILE`.
-- Para los ejemplos de conexión: Python 3.10–3.14 con pip; Java 17 o posterior y Maven 3.8 o posterior.
+- Para la aplicación web local: Python 3.10 o posterior con pip.
 - Visual Studio Code es opcional; también se pueden ejecutar los scripts desde el cliente de MySQL.
 
 ## Extensiones de Visual Studio Code
@@ -19,9 +19,9 @@ El proyecto también contiene `mini_mundo_almacen/mini_mundo_almacen.sqlproj`, q
 
 La extensión **PowerShell** es opcional y solo mejora la experiencia al usar PowerShell en VS Code.
 
-## Conectar desde Python y Java
+## Conectar desde Python
 
-Los ejemplos reutilizan la base MySQL `mini_mundo_almacen` creada por `almacen.sql`; no se instala una instancia adicional de la base de datos. Antes de ejecutarlos, asegúrate de que el servicio MySQL esté iniciado y que la base de datos ya exista.
+La aplicación web y el ejemplo de conexión reutilizan la base MySQL `mini_mundo_almacen` creada por `almacen.sql`; no se instala una instancia adicional de la base de datos. Antes de ejecutarlos, asegúrate de que el servicio MySQL esté iniciado y que la base de datos ya exista.
 
 Define las variables de conexión en PowerShell (usa las credenciales locales, no las guardes en el repositorio):
 
@@ -43,20 +43,13 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe .\python\connect_mysql.py
 ```
 
-El driver es **MySQL Connector/Python**, declarado en `requirements.txt`. Usa Python 3.10–3.14, las versiones que el paquete declara compatibles.
-
-### Java
-
-Se requiere Maven 3.8 o posterior. Desde la carpeta raíz:
+El driver es **MySQL Connector/Python**, declarado en `requirements.txt`. La aplicación solo admite consultas `SELECT`; su frontend está en `vista` y el backend en `python/modelo`. Para iniciarla desde la raíz del repositorio:
 
 ```powershell
-mvn -f .\java\pom.xml compile
-mvn -f .\java\pom.xml exec:java "-Dexec.mainClass=org.proyectobd1.ConnectMySql"
+.\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
 ```
 
-Maven descarga **MySQL Connector/J** según la dependencia de `java/pom.xml`; no es necesario descargar el `.jar` manualmente.
-
-El ejemplo Python realiza una consulta de solo lectura (`COUNT(*)` de productos). El ejemplo Java abre una ventana con pestañas para las secciones marcadas en `consultas.sql`; cada sección se ejecuta manualmente. Para usar otro usuario de MySQL, cambia `DB_USER` y `DB_PASSWORD` en la sesión local de PowerShell. Si `DB_PASSWORD` no está definida, Java solicita la contraseña en una ventana emergente.
+El servidor abre el navegador y muestra la dirección local en la terminal. Mantén abierta la terminal; `Ctrl+C` lo apaga. Si Windows no permite el puerto predeterminado, se selecciona automáticamente un puerto disponible. Para solicitar uno específico, establece `$env:WMS_HTTP_PORT = "8081"` antes de iniciar; si Windows lo bloquea, quita esa variable para volver a la selección automática.
 
 ## Preparar y ejecutar la base de datos MySQL
 
