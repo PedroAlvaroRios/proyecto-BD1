@@ -29,7 +29,14 @@ ALTER TABLE empleado
         ON UPDATE CASCADE ON DELETE RESTRICT;
 
 ALTER TABLE producto
-    ADD COLUMN descripcion VARCHAR(255) NULL AFTER nombre;
+    ADD COLUMN descripcion VARCHAR(255) NULL AFTER nombre,
+    ADD COLUMN activo BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE proveedor
+    ADD COLUMN activo BOOLEAN NOT NULL DEFAULT TRUE;
+
+ALTER TABLE empleado
+    ADD COLUMN activo BOOLEAN NOT NULL DEFAULT TRUE;
 
 CREATE TABLE cliente (
     id_cliente INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -37,6 +44,7 @@ CREATE TABLE cliente (
     nit VARCHAR(20) NOT NULL,
     telefono VARCHAR(25),
     correo VARCHAR(120),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (id_cliente),
     UNIQUE KEY uq_cliente_nit (nit)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
@@ -66,6 +74,7 @@ CREATE TABLE lote (
     fecha_fabricacion DATE,
     fecha_vencimiento DATE,
     estado_calidad VARCHAR(40) NOT NULL DEFAULT 'PENDIENTE',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (id_lote),
     UNIQUE KEY uq_lote_producto_numero (id_producto, numero_lote),
     UNIQUE KEY uq_lote_id_producto (id_lote, id_producto),
@@ -154,6 +163,7 @@ CREATE TABLE documento_contable (
     fecha_emision DATE NOT NULL,
     fecha_vencimiento DATE,
     estado VARCHAR(30) NOT NULL DEFAULT 'EMITIDO',
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
     id_proveedor INT UNSIGNED,
     id_cliente INT UNSIGNED,
     id_movimiento INT UNSIGNED,
@@ -207,6 +217,7 @@ CREATE TABLE guia_despacho (
     bultos INT UNSIGNED NOT NULL DEFAULT 1,
     peso_kg DECIMAL(10,3) NOT NULL DEFAULT 0,
     fecha_despacho DATETIME,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
     id_empleado_preparador INT UNSIGNED NOT NULL,
     PRIMARY KEY (id_guia),
     UNIQUE KEY uq_guia_documento (id_documento),

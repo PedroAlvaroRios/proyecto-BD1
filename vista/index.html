@@ -62,6 +62,53 @@
       <p class="form-help">La contraseña se usa para establecer la conexión y no se guarda en el navegador ni en el repositorio.</p>
     </section>
 
+    <section class="dashboard card" aria-labelledby="dashboardTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACTUALIZACIÓN AUTOMÁTICA</p>
+          <h2 id="dashboardTitle">Dashboard estadístico</h2>
+        </div>
+        <span id="dashboardUpdated" class="muted">Esperando conexión</span>
+      </div>
+      <div class="chart-grid">
+        <article class="chart-card"><h3>Stock por almacén</h3><canvas id="chartWarehouses" height="220"></canvas><div id="legendWarehouses" class="chart-legend"></div></article>
+        <article class="chart-card"><h3>Tipo de movimientos</h3><canvas id="chartMovements" height="220"></canvas><div id="legendMovements" class="chart-legend"></div></article>
+        <article class="chart-card"><h3>Inventario por estado</h3><canvas id="chartStates" height="220"></canvas><div id="legendStates" class="chart-legend"></div></article>
+        <article class="chart-card"><h3>Top 10 productos movidos</h3><canvas id="chartTopProducts" height="220"></canvas><div id="legendTopProducts" class="chart-legend"></div></article>
+        <article class="chart-card chart-wide"><h3>Movimientos mensuales</h3><canvas id="chartMonthly" height="220"></canvas><div id="legendMonthly" class="chart-legend"></div></article>
+      </div>
+    </section>
+
+    <section class="reports card" aria-labelledby="reportsTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">REPORTES</p>
+          <h2 id="reportsTitle">Reportes del sistema</h2>
+        </div>
+      </div>
+      <form id="reportForm" class="report-form">
+        <label>Tipo de reporte
+          <select name="report">
+            <option value="general">Reporte general</option>
+            <option value="dates">Reporte filtrado por fechas</option>
+            <option value="grouped">Reporte resumido por agrupación</option>
+            <option value="detailed">Reporte detallado por producto</option>
+            <option value="historical">Reporte histórico</option>
+            <option value="top10">Diez registros más relevantes</option>
+            <option value="alerts">Reporte de alertas</option>
+          </select>
+        </label>
+        <label>Desde
+          <input name="from" type="date">
+        </label>
+        <label>Hasta
+          <input name="to" type="date">
+        </label>
+        <button id="reportButton" class="button button-primary" type="submit" disabled>Generar reporte</button>
+      </form>
+      <div id="reportResult" class="result-area"></div>
+    </section>
+
     <section class="workspace card" aria-labelledby="queriesTitle">
       <div class="section-heading workspace-heading">
         <div>

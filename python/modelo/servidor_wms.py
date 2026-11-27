@@ -130,6 +130,10 @@ class WmsRequestHandler(BaseHTTPRequestHandler):
             self._connect()
         elif parsed_path == "/api/queries/run":
             self._run_query()
+        elif parsed_path == "/api/dashboard":
+            self._dashboard()
+        elif parsed_path == "/api/reports":
+            self._report()
         else:
             self._send_json(404, {"error": "Ruta API no encontrada."})
 
@@ -238,6 +242,199 @@ class WmsRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(200, results)
         except (ValueError, mysql.connector.Error) as exception:
             self._send_json(400, {"error": f"Consulta MySQL: {exception}"})
+
+    def _require_connection(self) -> Any:
+        with _database_lock:
+            if _connection is None:
+                raise ConnectionError("Conecta a la base de datos antes de generar reportes.")
+            return _connection
+
+    def _fetch_rows(self, sql: str, parameters: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
+        connection = self._require_connection()
+        with _database_lock:
+            with connection.cursor(dictionary=True) as cursor:
+                cursor.execute(sql, parameters)
+                return cursor.fetchmany(MAX_ROWS + 1)[:MAX_ROWS]
+
+    def _dashboard(self) -> None:
+        try:
+            self._read_form()
+            charts = {
+                "warehouses": self._fetch_rows(
+                    """
+                    SELECT a.nombre AS label, COALESCE(SUM(i.cantidad_existente), 0) AS value
+                    FROM almacen AS a
+                    LEFT JOIN inventario AS i ON i.id_almacen = a.id_almacen
+                    GROUP BY a.id_almacen, a.nombre
+                    ORDER BY value DESC, a.nombre
+                    """
+                ),
+                "movements": self._fetch_rows(
+                    """
+                    SELECT tipo_movimiento AS label, COUNT(*) AS value
+                    FROM movimiento
+                    GROUP BY tipo_movimiento
+                    ORDER BY tipo_movimiento
+                    """
+                ),
+                "states": self._fetch_rows(
+                    """
+                    SELECT e.nombre AS label,
+                           COALESCE(SUM(i.cantidad_existente), 0) AS value
+                    FROM estado_stock AS e
+                    LEFT JOIN inventario AS i ON i.id_estado = e.id_estado
+                    GROUP BY e.id_estado, e.nombre
+                    ORDER BY e.id_estado
+                    """
+                ),
+                "top_products": self._fetch_rows(
+                    """
+                    SELECT p.nombre AS label, SUM(d.cantidad) AS value
+                    FROM detalle_movimiento AS d
+                    JOIN producto AS p ON p.id_producto = d.id_producto
+                    GROUP BY p.id_producto, p.nombre
+                    ORDER BY value DESC, p.nombre
+                    LIMIT 10
+                    """
+                ),
+                "monthly": self._fetch_rows(
+                    """
+                    SELECT DATE_FORMAT(fecha, '%Y-%m') AS label,
+                           COUNT(*) AS value
+                    FROM movimiento
+                    WHERE fecha >= DATE_SUB(CURRENT_DATE, INTERVAL 12 MONTH)
+                    GROUP BY DATE_FORMAT(fecha, '%Y-%m')
+                    ORDER BY label
+                    """
+                ),
+            }
+            self._send_json(200, charts)
+        except (ValueError, ConnectionError, mysql.connector.Error) as exception:
+            status = 409 if isinstance(exception, ConnectionError) else 400
+            self._send_json(status, {"error": str(exception)})
+
+    def _report(self) -> None:
+        try:
+            form = self._read_form()
+            report_type = self._required(form, "report")
+            from_date = form.get("from", "")
+            to_date = form.get("to", "")
+            date_pattern = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+
+            if from_date and not date_pattern.match(from_date):
+                raise ValueError("La fecha inicial no tiene el formato AAAA-MM-DD.")
+            if to_date and not date_pattern.match(to_date):
+                raise ValueError("La fecha final no tiene el formato AAAA-MM-DD.")
+            if from_date and to_date and from_date > to_date:
+                raise ValueError("La fecha inicial no puede ser posterior a la final.")
+
+            report_sql: dict[str, tuple[str, tuple[Any, ...]]] = {
+                "general": (
+                    """
+                    SELECT 'Almacenes' AS entidad, COUNT(*) AS cantidad FROM almacen
+                    UNION ALL SELECT 'Productos', COUNT(*) FROM producto
+                    UNION ALL SELECT 'Movimientos', COUNT(*) FROM movimiento
+                    UNION ALL SELECT 'Documentos', COUNT(*) FROM documento_contable
+                    UNION ALL SELECT 'Auditorias', COUNT(*) FROM auditoria_inventario
+                    """,
+                    (),
+                ),
+                "dates": (
+                    """
+                    SELECT m.id_movimiento, m.fecha, m.tipo_movimiento,
+                           a.nombre AS almacen, SUM(d.cantidad) AS cantidad_total
+                    FROM movimiento AS m
+                    JOIN almacen AS a ON a.id_almacen = m.id_almacen
+                    JOIN detalle_movimiento AS d ON d.id_movimiento = m.id_movimiento
+                    WHERE m.fecha BETWEEN %s AND %s
+                    GROUP BY m.id_movimiento, m.fecha, m.tipo_movimiento, a.nombre
+                    ORDER BY m.fecha DESC, m.id_movimiento DESC
+                    """,
+                    (from_date or "1900-01-01", to_date or "2999-12-31"),
+                ),
+                "grouped": (
+                    """
+                    SELECT a.nombre AS almacen,
+                           COUNT(DISTINCT i.id_producto) AS productos_distintos,
+                           SUM(i.cantidad_existente) AS stock_total
+                    FROM almacen AS a
+                    LEFT JOIN inventario AS i ON i.id_almacen = a.id_almacen
+                    GROUP BY a.id_almacen, a.nombre
+                    ORDER BY stock_total DESC
+                    """,
+                    (),
+                ),
+                "detailed": (
+                    """
+                    SELECT p.id_producto, p.nombre AS producto,
+                           c.nombre AS categoria, pr.nombre AS proveedor,
+                           a.nombre AS almacen, u.codigo_barras,
+                           i.cantidad_existente
+                    FROM producto AS p
+                    JOIN categoria AS c ON c.id_categoria = p.id_categoria
+                    JOIN proveedor AS pr ON pr.id_proveedor = p.id_proveedor
+                    JOIN inventario AS i ON i.id_producto = p.id_producto
+                    JOIN almacen AS a ON a.id_almacen = i.id_almacen
+                    JOIN ubicacion AS u ON u.id_ubicacion = i.id_ubicacion
+                    ORDER BY p.nombre, a.nombre
+                    """,
+                    (),
+                ),
+                "historical": (
+                    """
+                    SELECT l.fecha_hora, l.accion, l.tabla_afectada,
+                           l.id_registro_afectado,
+                           CONCAT(e.nombre, ' ', e.apellido) AS usuario,
+                           l.detalle_cambio
+                    FROM log_historico AS l
+                    JOIN empleado AS e ON e.id_empleado = l.id_empleado
+                    ORDER BY l.fecha_hora DESC, l.id_log DESC
+                    LIMIT 500
+                    """,
+                    (),
+                ),
+                "top10": (
+                    """
+                    SELECT p.nombre AS producto,
+                           COUNT(d.id_movimiento) AS numero_movimientos,
+                           SUM(d.cantidad) AS unidades_movidas
+                    FROM producto AS p
+                    JOIN detalle_movimiento AS d ON d.id_producto = p.id_producto
+                    GROUP BY p.id_producto, p.nombre
+                    ORDER BY numero_movimientos DESC, unidades_movidas DESC
+                    LIMIT 10
+                    """,
+                    (),
+                ),
+                "alerts": (
+                    """
+                    SELECT a.nombre AS almacen, p.nombre AS producto,
+                           r.punto_reorden,
+                           SUM(CASE WHEN es.permite_venta THEN i.cantidad_existente ELSE 0 END)
+                               AS stock_actual,
+                           GREATEST(r.punto_reorden - SUM(CASE WHEN es.permite_venta
+                               THEN i.cantidad_existente ELSE 0 END), 0) AS cantidad_alerta
+                    FROM regla_reorden AS r
+                    JOIN almacen AS a ON a.id_almacen = r.id_almacen
+                    JOIN producto AS p ON p.id_producto = r.id_producto
+                    LEFT JOIN inventario AS i
+                      ON i.id_almacen = r.id_almacen AND i.id_producto = r.id_producto
+                    LEFT JOIN estado_stock AS es ON es.id_estado = i.id_estado
+                    GROUP BY a.id_almacen, a.nombre, p.id_producto, p.nombre, r.punto_reorden
+                    HAVING stock_actual <= r.punto_reorden
+                    ORDER BY cantidad_alerta DESC
+                    """,
+                    (),
+                ),
+            }
+            if report_type not in report_sql:
+                raise ValueError("Tipo de reporte no válido.")
+            sql, parameters = report_sql[report_type]
+            rows = self._fetch_rows(sql, parameters)
+            self._send_json(200, {"title": report_type, "rows": rows})
+        except (ValueError, ConnectionError, mysql.connector.Error) as exception:
+            status = 409 if isinstance(exception, ConnectionError) else 400
+            self._send_json(status, {"error": str(exception)})
 
     def _serve_view(self, path: str) -> None:
         files = {

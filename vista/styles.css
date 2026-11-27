@@ -156,6 +156,55 @@ input:focus { border-color: #4c91c4; box-shadow: 0 0 0 3px rgba(61,132,185,.13);
 .button-primary { color: #fff; background: var(--blue); }
 .button-primary:hover:not(:disabled) { background: var(--blue-dark); }
 
+.dashboard, .reports { margin-bottom: 20px; padding: 22px 24px 24px; }
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.chart-card {
+  grid-column: span 2;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfdfe;
+}
+.chart-card h3 { margin: 0 0 10px; color: var(--navy); font-size: 13px; }
+.chart-card canvas { display: block; width: 100%; max-height: 220px; }
+.chart-wide { grid-column: span 3; }
+.chart-grid .chart-card:nth-last-child(1) { grid-column: 1 / -1; }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin-top: 8px;
+  color: #5d7284;
+  font-size: 10px;
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.report-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 180px 180px auto;
+  align-items: end;
+  gap: 12px;
+  margin: 18px 0;
+}
+select {
+  width: 100%;
+  height: 39px;
+  padding: 0 11px;
+  border: 1px solid #cedae4;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.reports .result-area { max-height: 480px; }
+
 .workspace { overflow: hidden; }
 .workspace-heading { padding: 22px 24px 17px; }
 .query-tabs {
@@ -258,6 +307,9 @@ footer {
 
 @media (max-width: 900px) {
   .connection-form { grid-template-columns: repeat(3, minmax(130px, 1fr)); }
+  .chart-card, .chart-wide { grid-column: span 3; }
+  .chart-grid .chart-card:nth-last-child(1) { grid-column: span 6; }
+  .report-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
   .topbar { padding: 12px 16px; }
@@ -268,6 +320,9 @@ footer {
   .connection-card { padding: 18px 15px 14px; }
   .connection-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .connection-form .button { grid-column: 1 / -1; }
+  .dashboard, .reports { padding: 18px 15px; }
+  .chart-card, .chart-wide, .chart-grid .chart-card:nth-last-child(1) { grid-column: 1 / -1; }
+  .report-form { grid-template-columns: 1fr; }
   .workspace-heading, .query-panel { padding-right: 15px; padding-left: 15px; }
   .query-tabs { padding-right: 10px; padding-left: 10px; }
   .query-description { align-items: start; flex-direction: column; }
