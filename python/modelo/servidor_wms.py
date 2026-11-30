@@ -506,6 +506,7 @@ class WmsRequestHandler(BaseHTTPRequestHandler):
             return {}
 
         raw_body = self.rfile.read(content_length).decode("utf-8")
+        self._body_read = True
         content_type = self.headers.get("Content-Type", "").lower()
         if content_type.startswith("application/json"):
             parsed = json.loads(raw_body)
@@ -537,12 +538,23 @@ class WmsRequestHandler(BaseHTTPRequestHandler):
         auth = self.headers.get("Authorization", "")
         return auth.lower().startswith("bearer ")
 
+    def _drain_unread_body(self) -> None:
+        if getattr(self, "_body_read", False):
+            return
+        content_length_raw = self.headers.get("Content-Length", "0")
+        if content_length_raw.isdecimal():
+            length = int(content_length_raw)
+            if 0 < length <= MAX_BODY_BYTES:
+                self.rfile.read(length)
+        self._body_read = True
+
     def _send_json(
         self,
         status: int,
         payload: Any,
         extra_headers: list[tuple[str, str]] | None = None,
     ) -> None:
+        self._drain_unread_body()
         content = _json_bytes(payload)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")

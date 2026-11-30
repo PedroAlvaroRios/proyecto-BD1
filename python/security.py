@@ -1,4 +1,4 @@
-"""Utilidades criptográficas para hashing y verificación segura de contraseñas."""
+    """Utilidades criptográficas para hashing y verificación segura de contraseñas."""
 
 from __future__ import annotations
 
