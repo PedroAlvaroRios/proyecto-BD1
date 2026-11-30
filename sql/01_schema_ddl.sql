@@ -531,3 +531,26 @@ CREATE TABLE log_historico (
         FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado)
         ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 22. USUARIOS DEL SISTEMA Y CONTROL DE ACCESO POR ROLES (RBAC)
+-- ----------------------------------------------------------------------------
+CREATE TABLE usuario_sistema (
+    id_usuario INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    nombre_completo VARCHAR(120) NOT NULL,
+    rol ENUM('ADMIN', 'USUARIO') NOT NULL,
+    id_empleado INT UNSIGNED NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_usuario_sistema_username (username),
+    KEY IDX_usuario_sistema_rol (rol),
+    KEY IDX_usuario_sistema_empleado (id_empleado),
+
+    CONSTRAINT fk_usuario_sistema_empleado
+        FOREIGN KEY (id_empleado) REFERENCES empleado (id_empleado)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

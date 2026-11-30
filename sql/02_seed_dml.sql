@@ -458,3 +458,8 @@ INSERT INTO log_historico (id_empleado, accion, tabla_afectada, id_registro_afec
     (4, 'MOVIMIENTO', 'movimiento', '15', 'Despacho parcial a Comercializadora Norte.'),
     (5, 'AUDITORIA', 'auditoria_inventario', '3', 'Apertura de conteo aleatorio de lotes próximos a vencer.'),
     (1, 'AJUSTE', 'movimiento', '18', 'Ajuste controlado por merma de cloro doméstico.');
+
+-- USUARIO_SISTEMA (2 registros con hash PBKDF2-SHA256)
+INSERT INTO usuario_sistema (id_usuario, username, password_hash, nombre_completo, rol, id_empleado, activo) VALUES
+    (1, 'admin', 'pbkdf2_sha256$260000$a1b2c3d4e5f60718293a4b5c6d7e8f90$e7ea7d982aedfe817291faf14f05365b9afbc9cddf2ef151cbb740bd7f30907d', 'Ana Pérez (Administradora WMS)', 'ADMIN', 1, TRUE),
+    (2, 'usuario', 'pbkdf2_sha256$260000$102030405060708090a0b0c0d0e0f001$f59aff1ea3d14ac692f69bcdd307fbb21f5ab946ef7a81395cfb9e38f4ac99d1', 'Luis García (Consulta WMS)', 'USUARIO', 2, TRUE);

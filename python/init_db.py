@@ -44,6 +44,7 @@ CSV_LOAD_ORDER: list[tuple[str, str, list[str]]] = [
     ("transportista", "transportistas.csv", ["id_transportista", "nombre", "nit", "telefono", "activo"]),
     ("guia_despacho", "guias_despacho.csv", ["id_guia", "id_documento", "id_transportista", "numero_guia_seguimiento", "estado_envio", "bultos", "peso_kg", "fecha_despacho", "id_empleado_preparador"]),
     ("log_historico", "log_historico.csv", ["id_empleado", "accion", "tabla_afectada", "id_registro_afectado", "detalle_cambio"]),
+    ("usuario_sistema", "usuarios_sistema.csv", ["id_usuario", "username", "password_hash", "nombre_completo", "rol", "id_empleado", "activo"]),
 ]
 
 

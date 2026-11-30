@@ -82,14 +82,14 @@ Diseñar, normalizar e implementar una base de datos relacional robusta en MySQL
 ## 5. Delimitación
 
 ### Alcance del Proyecto
-- Modelado lógico, normalización y script DDL modular completo para MySQL 8.0+ (`InnoDB`, `utf8mb4_unicode_ci`) con **21 tablas normalizadas**.
-- Carga de datos semilla consistentes (`100` productos activos del catálogo base + `2` históricos inactivos, almacenes, sectores, empleados, proveedores N:M, ubicaciones, lotes, inventario, reglas de reorden, movimientos, documentos, pagos, guías y auditorías).
-- Capa de programabilidad (5 vistas, 6 triggers, 3 procedimientos almacenados transaccionales) y seguridad RBAC con 4 roles DCL.
-- Explorador web local en Python (`http.server` + `mysql-connector-python` con patrón DAO) y frontend HTML/CSS/JS en `vista/` para ejecutar consultas de solo lectura, dashboard de 5 gráficos y 7 reportes paramétricos.
+- Modelado lógico, normalización y script DDL modular completo para MySQL 8.0+ (`InnoDB`, `utf8mb4_unicode_ci`) con **23 tablas base normalizadas** (incluyendo `usuario_sistema` para autenticación y control de acceso por roles RBAC).
+- Carga de datos semilla consistentes (`100` productos activos del catálogo base + `2` históricos inactivos, almacenes, sectores, empleados, proveedores N:M, ubicaciones, lotes, inventario, reglas de reorden, movimientos, documentos, pagos, guías, auditorías y usuarios RBAC con hash PBKDF2-SHA256).
+- Capa de programabilidad (6 vistas —incluyendo `bitacora` sobre `log_historico`—, 6 triggers, 3 procedimientos almacenados transaccionales) y seguridad RBAC con 4 roles DCL.
+- Aplicación web local en Python (`http.server` + `mysql-connector-python` con patrón DAO) y frontend HTML/CSS/JS en `vista/` con inicio de sesión RBAC: rol `USUARIO` (solo lectura en Dashboard, 7 reportes y 23 consultas) y rol `ADMIN` (edición y creación en vivo mediante endpoints parametrizados y procedimientos almacenados con registro automático en `bitacora`).
 
 ### Exclusiones
 - No incluye facturación electrónica tributaria conectada a servicios gubernamentales externos.
-- El frontend web (`vista/`) opera intencionalmente en modo **solo lectura (`SELECT` / `WITH`)** por seguridad; las operaciones de escritura transaccional se ejecutan mediante procedimientos almacenados en MySQL o pruebas SQL.
+- El explorador SQL libre en la interfaz web (`vista/`) permanece restringido exclusivamente a sentencias de lectura (`SELECT` / `WITH`); toda escritura desde la web requiere sesión `ADMIN` y se canaliza mediante endpoints DAO validados y procedimientos almacenados TCL.
 - El archivo heredado `mini_mundo_almacen/mini_mundo_almacen.sqlproj` (formato SQL Server) queda fuera del alcance del motor MySQL 8 implementado.
 
 ---
@@ -274,6 +274,7 @@ erDiagram
     EMPLEADO ||--o{ GUIA_DESPACHO : "prepara"
 
     EMPLEADO ||--o{ LOG_HISTORICO : "genera"
+    EMPLEADO |o--o{ USUARIO_SISTEMA : "asocia"
 
     ALMACEN {
         int id_almacen PK
@@ -484,6 +485,17 @@ erDiagram
         varchar id_registro_afectado
         text detalle_cambio
     }
+
+    USUARIO_SISTEMA {
+        int id_usuario PK
+        varchar username UK
+        varchar password_hash
+        varchar nombre_completo
+        enum rol
+        int id_empleado FK
+        boolean activo
+        timestamp creado_en
+    }
 ```
 
 ---
@@ -513,9 +525,17 @@ Esquema relacional oficial en `sql/01_schema_ddl.sql` (`InnoDB`, `utf8mb4_unicod
 19. **`pago`** (`id_pago` PK, `id_documento` FK→`documento_contable`, `fecha_pago`, `monto` CHECK > 0, `metodo_pago` ENUM, `referencia` UQ, `id_empleado_registro` FK→`empleado`) — Índices: `IDX_pago_documento`, `IDX_pago_fecha`, `IDX_pago_empleado`.
 20. **`transportista`** (`id_transportista` PK, `nombre`, `nit` UQ, `telefono`, `activo`) — Índice: `IDX_transportista_nombre`.
 21. **`guia_despacho`** (`id_guia` PK, `id_documento` UQ/FK→`documento_contable`, `id_transportista` FK→`transportista`, `numero_guia_seguimiento` UQ, `estado_envio` ENUM, `bultos` CHECK > 0, `peso_kg` CHECK >= 0, `fecha_despacho`, `id_empleado_preparador` FK→`empleado`) — Índices: `IDX_guia_transportista`, `IDX_guia_empleado`, `IDX_guia_estado`.
-22. **`log_historico`** (`id_log` PK, `fecha_hora`, `id_empleado` FK→`empleado`, `accion` ENUM, `tabla_afectada`, `id_registro_afectado`, `detalle_cambio`) — Índices: `IDX_log_fecha`, `IDX_log_empleado`, `IDX_log_registro`.
+22. **`log_historico`** (`id_log` PK, `fecha_hora`, `id_empleado` FK→`empleado`, `accion` ENUM, `tabla_afectada`, `id_registro_afectado`, `detalle_cambio`) — Índices: `IDX_log_fecha`, `IDX_log_empleado`, `IDX_log_registro`. *(Expuesta además mediante la vista `bitacora`).*
+23. **`usuario_sistema`** (`id_usuario` PK, `username` UQ, `password_hash` PBKDF2-SHA256, `nombre_completo`, `rol` ENUM `'ADMIN'|'USUARIO'`, `id_empleado` FK→`empleado`, `activo`, `creado_en`) — Índices: `IDX_usuario_sistema_rol`, `IDX_usuario_sistema_empleado`.
 
-*(Nota: son 22 tablas base normalizadas en total contando `transportista` y la tabla asociativa `producto_proveedor`)*.
+*(Nota: son 23 tablas base normalizadas en total, complementadas por 6 vistas incluyendo `bitacora`)*.
+
+### Seguridad Aplicativa y RBAC (Backend + Base de Datos)
+- **Autenticación segura:** Las contraseñas de `usuario_sistema` se almacenan mediante `hashlib.pbkdf2_hmac('sha256', ..., 260000)` con salt aleatorio por usuario. Las sesiones web generan tokens con `secrets.token_urlsafe(32)` en memoria y cookie `HttpOnly; SameSite=Lax` (además de soporte `Authorization: Bearer`).
+- **Control de acceso por roles:**
+  - `ADMIN`: Acceso completo de lectura y escritura vía endpoints `/api/admin/*` (Productos, Reglas de reorden, Lotes, Proveedores, Clientes, Transportistas y SPs transaccionales `sp_registrar_movimiento_simple` / `sp_registrar_pago_documento`). Cada acción queda registrada en `log_historico` / vista `bitacora`.
+  - `USUARIO`: Acceso estrictamente de solo lectura al Dashboard, Reportes y Explorador SQL; cualquier petición a `/api/admin/*` es rechazada en el servidor con HTTP `403 Forbidden`.
+- **Alineación DCL en MySQL:** Correspondencia directa con los roles de base de datos `rol_wms_admin` y `rol_wms_consulta`.
 
 ---
 
@@ -668,3 +688,11 @@ Esquema relacional oficial en `sql/01_schema_ddl.sql` (`InnoDB`, `utf8mb4_unicod
 | `log_historico` | `tabla_afectada` | `VARCHAR(64)` | NO | IDX | `IDX_log_registro` | Tabla origen del cambio |
 | `log_historico` | `id_registro_afectado` | `VARCHAR(100)` | NO | IDX | `IDX_log_registro` | Clave afectada |
 | `log_historico` | `detalle_cambio` | `TEXT` | SÍ | — | — | Descripción detallada del cambio |
+| `usuario_sistema` | `id_usuario` | `INT UNSIGNED` | NO | PK | `AUTO_INCREMENT` | Identificador único del usuario |
+| `usuario_sistema` | `username` | `VARCHAR(50)` | NO | UQ | `uq_usuario_sistema_username` | Nombre de inicio de sesión |
+| `usuario_sistema` | `password_hash` | `VARCHAR(255)` | NO | — | — | Hash PBKDF2-HMAC-SHA256 con salt |
+| `usuario_sistema` | `nombre_completo` | `VARCHAR(120)` | NO | — | — | Nombre visible del usuario |
+| `usuario_sistema` | `rol` | `ENUM` | NO | IDX | `'ADMIN','USUARIO'` | Perfil RBAC asignado |
+| `usuario_sistema` | `id_empleado` | `INT UNSIGNED` | SÍ | FK, IDX | `REF empleado, ON DELETE SET NULL` | Empleado vinculado en nómina |
+| `usuario_sistema` | `activo` | `BOOLEAN` | NO | — | `DEFAULT TRUE` | Habilita o bloquea acceso |
+| `usuario_sistema` | `creado_en` | `TIMESTAMP` | NO | — | `DEFAULT CURRENT_TIMESTAMP` | Fecha y hora de creación |

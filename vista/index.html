@@ -17,135 +17,284 @@
         <h1>Gestión de almacén</h1>
       </div>
     </div>
-    <div class="connection-state">
-      <span id="statusDot" class="status-dot"></span>
-      <span id="connectionStatus" role="status">Comprobando conexión</span>
+    <div class="topbar-right">
+      <div class="connection-state">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="connectionStatus" role="status">Comprobando sesión</span>
+      </div>
+      <div id="userSessionBar" class="user-session-bar" hidden>
+        <span id="userDisplayName" class="user-name"></span>
+        <span id="userRoleBadge" class="role-badge"></span>
+        <button id="logoutButton" class="button button-ghost" type="button">Cerrar sesión</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="welcome">
-      <div>
-        <p class="eyebrow">CENTRO DE CONTROL</p>
-        <h2>Inventario con trazabilidad</h2>
-        <p class="muted">Consulta existencias, ubicaciones, lotes, movimientos y relaciones de la base WMS.</p>
-      </div>
-      <div class="read-only-badge"><span aria-hidden="true">●</span> Consultas de solo lectura</div>
+    <section id="loginView" class="login-shell">
+      <article class="card login-card" aria-labelledby="loginTitle">
+        <p class="eyebrow">CONTROL DE ACCESO RBAC</p>
+        <h2 id="loginTitle">Iniciar sesión en el WMS</h2>
+        <p class="muted">Ingresa con tu cuenta autorizada para consultar o administrar el almacén.</p>
+        <form id="loginForm" class="login-form">
+          <label>Usuario
+            <input name="username" autocomplete="username" required placeholder="ej. admin o usuario">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" autocomplete="current-password" required placeholder="Ingresa tu contraseña">
+          </label>
+          <div id="loginError" class="error-state" hidden></div>
+          <button id="loginButton" class="button button-primary" type="submit">Iniciar sesión</button>
+        </form>
+        <p class="demo-hint">
+          <strong>Credenciales académicas demo:</strong>
+          Administrador (<code>admin</code> / <code>admin123</code>) ·
+          Solo lectura (<code>usuario</code> / <code>usuario123</code>)
+        </p>
+      </article>
     </section>
 
-    <section class="connection-card card" aria-labelledby="connectTitle">
-      <div class="section-heading">
+    <div id="appWorkspace" hidden>
+      <section class="welcome">
         <div>
-          <p class="eyebrow">BASE DE DATOS</p>
-          <h2 id="connectTitle">Conexión MySQL</h2>
+          <p class="eyebrow">CENTRO DE CONTROL</p>
+          <h2>Inventario con trazabilidad</h2>
+          <p class="muted">Consulta existencias, ubicaciones, lotes, movimientos y relaciones de la base WMS.</p>
         </div>
-        <span class="local-badge">Servidor local</span>
-      </div>
-      <form id="connectForm" class="connection-form">
-        <label>Servidor
-          <input name="host" autocomplete="url" required value="localhost">
-        </label>
-        <label>Puerto
-          <input name="port" inputmode="numeric" required value="3306">
-        </label>
-        <label>Base de datos
-          <input name="database" required value="mini_mundo_almacen">
-        </label>
-        <label>Usuario
-          <input name="username" autocomplete="username" required value="root">
-        </label>
-        <label>Contraseña
-          <input name="password" type="password" autocomplete="current-password">
-        </label>
-        <button id="connectButton" class="button button-primary" type="submit">Conectar</button>
-      </form>
-      <p class="form-help">La contraseña se usa para establecer la conexión y no se guarda en el navegador ni en el repositorio.</p>
-    </section>
+        <div id="modeBadge" class="read-only-badge"><span aria-hidden="true">●</span> Modo solo lectura</div>
+      </section>
 
-    <section class="dashboard card" aria-labelledby="dashboardTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">ACTUALIZACIÓN AUTOMÁTICA</p>
-          <h2 id="dashboardTitle">Dashboard estadístico</h2>
-        </div>
-        <span id="dashboardUpdated" class="muted">Esperando conexión</span>
-      </div>
-      <div class="chart-grid">
-        <article class="chart-card"><h3>Stock por almacén</h3><canvas id="chartWarehouses" height="220"></canvas><div id="legendWarehouses" class="chart-legend"></div></article>
-        <article class="chart-card"><h3>Tipo de movimientos</h3><canvas id="chartMovements" height="220"></canvas><div id="legendMovements" class="chart-legend"></div></article>
-        <article class="chart-card"><h3>Inventario por estado</h3><canvas id="chartStates" height="220"></canvas><div id="legendStates" class="chart-legend"></div></article>
-        <article class="chart-card"><h3>Top 10 productos movidos</h3><canvas id="chartTopProducts" height="220"></canvas><div id="legendTopProducts" class="chart-legend"></div></article>
-        <article class="chart-card chart-wide"><h3>Movimientos mensuales</h3><canvas id="chartMonthly" height="220"></canvas><div id="legendMonthly" class="chart-legend"></div></article>
-      </div>
-    </section>
-
-    <section class="reports card" aria-labelledby="reportsTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">REPORTES</p>
-          <h2 id="reportsTitle">Reportes del sistema</h2>
-        </div>
-      </div>
-      <form id="reportForm" class="report-form">
-        <label>Tipo de reporte
-          <select name="report">
-            <option value="general">Reporte general</option>
-            <option value="dates">Reporte filtrado por fechas</option>
-            <option value="grouped">Reporte resumido por agrupación</option>
-            <option value="detailed">Reporte detallado por producto</option>
-            <option value="historical">Reporte histórico</option>
-            <option value="top10">Diez registros más relevantes</option>
-            <option value="alerts">Reporte de alertas</option>
-          </select>
-        </label>
-        <label>Desde
-          <input name="from" type="date">
-        </label>
-        <label>Hasta
-          <input name="to" type="date">
-        </label>
-        <button id="reportButton" class="button button-primary" type="submit" disabled>Generar reporte</button>
-      </form>
-      <div id="reportResult" class="result-area"></div>
-    </section>
-
-    <section class="workspace card" aria-labelledby="queriesTitle">
-      <div class="section-heading workspace-heading">
-        <div>
-          <p class="eyebrow">EXPLORADOR WMS</p>
-          <h2 id="queriesTitle">Consultas y relaciones</h2>
-        </div>
-        <span id="queryCount" class="muted"></span>
-      </div>
-      <div id="queryTabs" class="query-tabs" role="tablist" aria-label="Consultas disponibles"></div>
-      <section id="queryPanel" class="query-panel" aria-live="polite">
-        <div class="query-description">
+      <section id="connectionCard" class="connection-card card" aria-labelledby="connectTitle" hidden>
+        <div class="section-heading">
           <div>
-            <p class="eyebrow">CONSULTA SELECCIONADA</p>
-            <h3 id="queryTitle">Cargando consultas…</h3>
+            <p class="eyebrow">BASE DE DATOS (ADMIN)</p>
+            <h2 id="connectTitle">Conexión MySQL</h2>
           </div>
-          <button id="runButton" class="button button-primary" type="button" disabled>
-            <span aria-hidden="true">▶</span> Ejecutar consulta
-          </button>
+          <span class="local-badge">Servidor local</span>
         </div>
-        <details class="sql-details">
-          <summary>Ver SQL</summary>
-          <pre><code id="sqlText"></code></pre>
-        </details>
-        <div id="resultArea" class="result-area">
-          <div class="empty-state">
-            <span class="empty-icon" aria-hidden="true">⌕</span>
-            <strong>Resultados de la consulta</strong>
-            <span>Conéctate y selecciona «Ejecutar consulta» para cargar datos.</span>
+        <form id="connectForm" class="connection-form">
+          <label>Servidor
+            <input name="host" autocomplete="url" required value="localhost">
+          </label>
+          <label>Puerto
+            <input name="port" inputmode="numeric" required value="3306">
+          </label>
+          <label>Base de datos
+            <input name="database" required value="mini_mundo_almacen">
+          </label>
+          <label>Usuario
+            <input name="username" autocomplete="username" required value="root">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" autocomplete="current-password" placeholder="(usa .env si está vacío)">
+          </label>
+          <button id="connectButton" class="button button-primary" type="submit">Reconectar</button>
+        </form>
+        <p class="form-help">La conexión utiliza credenciales locales o las definidas en .env; nunca se guardan en el navegador.</p>
+      </section>
+
+      <section id="adminSection" class="admin-panel card" aria-labelledby="adminTitle" hidden>
+        <div class="section-heading workspace-heading">
+          <div>
+            <p class="eyebrow">ADMINISTRACIÓN RBAC · ESCRITURA TRANSACCIONAL</p>
+            <h2 id="adminTitle">Gestión y Edición (Administrador)</h2>
+          </div>
+          <span class="admin-pill">Cambios auditados en bitácora</span>
+        </div>
+
+        <div id="adminTabs" class="query-tabs" role="tablist" aria-label="Entidades administrables">
+          <button type="button" class="query-tab active" data-entity="productos">Productos</button>
+          <button type="button" class="query-tab" data-entity="reglas-reorden">Reglas de reorden</button>
+          <button type="button" class="query-tab" data-entity="lotes">Lotes</button>
+          <button type="button" class="query-tab" data-entity="proveedores">Proveedores</button>
+          <button type="button" class="query-tab" data-entity="clientes">Clientes</button>
+          <button type="button" class="query-tab" data-entity="transportistas">Transportistas</button>
+          <button type="button" class="query-tab" data-entity="operaciones">Registrar Movimiento / Pago</button>
+        </div>
+
+        <div id="adminCrudPanel" class="admin-body">
+          <div class="admin-toolbar">
+            <input id="adminSearch" type="search" placeholder="Filtrar registros visibles...">
+            <button id="adminNewBtn" class="button button-primary" type="button">+ Nuevo registro</button>
+          </div>
+          <div id="adminTableArea" class="result-area"></div>
+        </div>
+
+        <div id="adminOpsPanel" class="admin-body" hidden>
+          <div class="ops-grid">
+            <form id="movementForm" class="ops-card">
+              <h3>Registrar Movimiento (SP TCL)</h3>
+              <p class="muted">Invoca <code>sp_registrar_movimiento_simple</code> y actualiza inventario y gráficas.</p>
+              <div class="ops-fields">
+                <label>Tipo de movimiento
+                  <select name="tipo_movimiento" required>
+                    <option value="ENTRADA">ENTRADA</option>
+                    <option value="SALIDA">SALIDA</option>
+                    <option value="AJUSTE">AJUSTE</option>
+                  </select>
+                </label>
+                <label>Empleado responsable
+                  <select name="id_empleado" required></select>
+                </label>
+                <label>Ubicación física
+                  <select name="id_ubicacion" required></select>
+                </label>
+                <label>Lote
+                  <select name="id_lote" required></select>
+                </label>
+                <label>Cantidad
+                  <input name="cantidad" type="number" min="1" step="1" value="5" required>
+                </label>
+                <label>Valor unitario
+                  <input name="valor_unitario" type="number" min="0" step="0.01" value="1.50" required>
+                </label>
+                <label>Impuesto (%)
+                  <input name="impuesto_pct" type="number" min="0" max="100" step="0.01" value="13.00" required>
+                </label>
+                <label>Observación
+                  <input name="observacion" maxlength="255" placeholder="Ej. Ingreso rápido desde panel admin">
+                </label>
+              </div>
+              <button class="button button-primary" type="submit">Ejecutar movimiento</button>
+            </form>
+
+            <form id="paymentForm" class="ops-card">
+              <h3>Registrar Pago (SP TCL)</h3>
+              <p class="muted">Invoca <code>sp_registrar_pago_documento</code> con validación de saldo y bloqueo <code>FOR UPDATE</code>.</p>
+              <div class="ops-fields">
+                <label>Documento con saldo pendiente
+                  <select name="id_documento" required></select>
+                </label>
+                <label>Fecha de pago
+                  <input name="fecha_pago" type="date" value="2026-11-30" required>
+                </label>
+                <label>Monto
+                  <input name="monto" type="number" min="0.01" step="0.01" value="10.00" required>
+                </label>
+                <label>Método de pago
+                  <select name="metodo_pago" required>
+                    <option value="TRANSFERENCIA">TRANSFERENCIA</option>
+                    <option value="EFECTIVO">EFECTIVO</option>
+                    <option value="TARJETA">TARJETA</option>
+                    <option value="CHEQUE">CHEQUE</option>
+                  </select>
+                </label>
+                <label>Referencia / Comprobante
+                  <input name="referencia" maxlength="100" placeholder="Opcional (único si se indica)">
+                </label>
+                <label>Empleado que registra
+                  <select name="id_empleado" required></select>
+                </label>
+              </div>
+              <button class="button button-primary" type="submit">Registrar pago</button>
+            </form>
           </div>
         </div>
       </section>
-    </section>
+
+      <section class="dashboard card" aria-labelledby="dashboardTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACTUALIZACIÓN AUTOMÁTICA</p>
+            <h2 id="dashboardTitle">Dashboard estadístico</h2>
+          </div>
+          <span id="dashboardUpdated" class="muted">Esperando conexión</span>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card"><h3>Stock por almacén</h3><canvas id="chartWarehouses" height="220"></canvas><div id="legendWarehouses" class="chart-legend"></div></article>
+          <article class="chart-card"><h3>Tipo de movimientos</h3><canvas id="chartMovements" height="220"></canvas><div id="legendMovements" class="chart-legend"></div></article>
+          <article class="chart-card"><h3>Inventario por estado</h3><canvas id="chartStates" height="220"></canvas><div id="legendStates" class="chart-legend"></div></article>
+          <article class="chart-card"><h3>Top 10 productos movidos</h3><canvas id="chartTopProducts" height="220"></canvas><div id="legendTopProducts" class="chart-legend"></div></article>
+          <article class="chart-card chart-wide"><h3>Movimientos mensuales</h3><canvas id="chartMonthly" height="220"></canvas><div id="legendMonthly" class="chart-legend"></div></article>
+        </div>
+      </section>
+
+      <section class="reports card" aria-labelledby="reportsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">REPORTES</p>
+            <h2 id="reportsTitle">Reportes del sistema</h2>
+          </div>
+        </div>
+        <form id="reportForm" class="report-form">
+          <label>Tipo de reporte
+            <select name="report">
+              <option value="general">Reporte general</option>
+              <option value="dates">Reporte filtrado por fechas</option>
+              <option value="grouped">Reporte resumido por agrupación</option>
+              <option value="detailed">Reporte detallado por producto</option>
+              <option value="historical">Reporte histórico</option>
+              <option value="top10">Diez registros más relevantes</option>
+              <option value="alerts">Reporte de alertas</option>
+            </select>
+          </label>
+          <label>Desde
+            <input name="from" type="date" value="2026-08-31">
+          </label>
+          <label>Hasta
+            <input name="to" type="date" value="2026-11-30">
+          </label>
+          <button id="reportButton" class="button button-primary" type="submit" disabled>Generar reporte</button>
+        </form>
+        <div id="reportResult" class="result-area"></div>
+      </section>
+
+      <section class="workspace card" aria-labelledby="queriesTitle">
+        <div class="section-heading workspace-heading">
+          <div>
+            <p class="eyebrow">EXPLORADOR WMS</p>
+            <h2 id="queriesTitle">Consultas y relaciones</h2>
+          </div>
+          <span id="queryCount" class="muted"></span>
+        </div>
+        <div id="queryTabs" class="query-tabs" role="tablist" aria-label="Consultas disponibles"></div>
+        <section id="queryPanel" class="query-panel" aria-live="polite">
+          <div class="query-description">
+            <div>
+              <p class="eyebrow">CONSULTA SELECCIONADA</p>
+              <h3 id="queryTitle">Cargando consultas…</h3>
+            </div>
+            <button id="runButton" class="button button-primary" type="button" disabled>
+              <span aria-hidden="true">▶</span> Ejecutar consulta
+            </button>
+          </div>
+          <details class="sql-details">
+            <summary>Ver SQL</summary>
+            <pre><code id="sqlText"></code></pre>
+          </details>
+          <div id="resultArea" class="result-area">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌕</span>
+              <strong>Resultados de la consulta</strong>
+              <span>Selecciona «Ejecutar consulta» para cargar datos.</span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
   </main>
+
+  <dialog id="adminModal" class="admin-modal" aria-labelledby="modalTitle">
+    <form id="adminModalForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">EDICIÓN EN VIVO · MYSQL 8</p>
+          <h3 id="modalTitle">Editar registro</h3>
+        </div>
+        <button id="modalCloseX" type="button" class="button button-subtle" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modalFields" class="modal-fields"></div>
+      <div id="modalError" class="error-state" hidden></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" type="button" class="button button-subtle">Cancelar</button>
+        <button id="modalSaveBtn" type="submit" class="button button-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer>
     <span>WMS Mini Mundo Almacén</span>
-    <span>Conexión limitada a este equipo · Consultas SELECT</span>
+    <span>Control de acceso RBAC · Auditoría en bitácora</span>
   </footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

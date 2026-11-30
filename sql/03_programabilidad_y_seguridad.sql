@@ -160,6 +160,20 @@ GROUP BY
     dc.fecha_emision, dc.fecha_vencimiento, dc.estado,
     pr.nombre, cl.nombre, dc.id_proveedor, dc.monto_total;
 
+-- 1.6 Vista alias bitacora sobre log_historico (trazabilidad de auditoría y RBAC)
+CREATE OR REPLACE VIEW bitacora AS
+SELECT
+    lh.id_log AS id_bitacora,
+    lh.fecha_hora,
+    lh.id_empleado,
+    CONCAT(e.nombre, ' ', e.apellido) AS empleado,
+    lh.accion,
+    lh.tabla_afectada,
+    lh.id_registro_afectado,
+    lh.detalle_cambio
+FROM log_historico AS lh
+LEFT JOIN empleado AS e ON e.id_empleado = lh.id_empleado;
+
 -- ============================================================================
 -- SECCIÓN 2: TRIGGERS DE INTEGRIDAD Y TRAZABILIDAD
 -- ============================================================================
