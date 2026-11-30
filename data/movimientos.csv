@@ -1,0 +1,19 @@
+id_movimiento,tipo_movimiento,fecha_movimiento,observacion,id_empleado
+1,ENTRADA,2025-12-12 09:15:00,Abastecimiento cierre de año Central,2
+2,ENTRADA,2026-01-18 10:30:00,Ingreso bebidas Almacén Norte,3
+3,SALIDA,2026-02-14 14:20:00,Despacho pedido febrero Central,1
+4,ENTRADA,2026-03-22 08:45:00,Ingreso abarrotes Almacén Sur,5
+5,SALIDA,2026-04-16 16:00:00,Despacho limpieza Almacén Central,2
+6,ENTRADA,2026-05-19 11:10:00,Reposición atún y arroz Norte,4
+7,SALIDA,2026-06-25 15:30:00,Despacho a Hotel Plaza Real,6
+8,ENTRADA,2026-07-21 09:50:00,Ingreso aceites y azúcar Central,2
+9,ENTRADA,2026-08-31 08:30:00,Recepción bebidas fin de agosto Central,2
+10,SALIDA,2026-09-08 13:15:00,Despacho a Supermercado La Estrella,1
+11,ENTRADA,2026-09-24 10:00:00,Ingreso mensual Almacén Norte,3
+12,SALIDA,2026-10-05 15:40:00,Despacho a Minimarket El Sol,4
+13,ENTRADA,2026-10-18 09:20:00,Reposición café y aceites Sur,5
+14,AJUSTE,2026-10-29 17:05:00,Ajuste inventario por conteo Central,1
+15,SALIDA,2026-11-04 11:45:00,Despacho a Comercializadora Norte,4
+16,ENTRADA,2026-11-12 08:55:00,Ingreso desinfectantes Central y Norte,2
+17,SALIDA,2026-11-21 14:10:00,Despacho semanal Sur,6
+18,AJUSTE,2026-11-27 16:30:00,Ajuste por merma controlada en cloro,1

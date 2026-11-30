@@ -1,0 +1,5 @@
+id_cliente,nombre,nit,telefono,correo,direccion,activo
+1,Supermercado La Estrella,NIT-200001,555-2001,compras@laestrella.local,Av. Comercial 780,TRUE
+2,Minimarket El Sol,NIT-200002,555-2002,pedidos@elsol.local,Calle Bolívar 230,TRUE
+3,Comercializadora Norte S.R.L.,NIT-200003,555-2003,logistica@comnorte.local,Zona Norte Calle 12,TRUE
+4,Hotel Plaza Real,NIT-200004,555-2004,abastecimiento@plazareal.local,Plaza Central 55,TRUE

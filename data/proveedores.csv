@@ -1,0 +1,6 @@
+id_proveedor,nombre,nit,telefono,correo,direccion,activo
+1,Distribuidora Andina,NIT-100001,555-1001,ventas@andina.local,Avenida Industrial 100,TRUE
+2,Bebidas del Valle,NIT-100002,555-1002,pedidos@delvalle.local,Calle de las Bebidas 200,TRUE
+3,Limpieza Total,NIT-100003,555-1003,contacto@limpiezatotal.local,Parque Industrial 300,TRUE
+4,Abarrotes Central,NIT-100004,555-1004,comercial@abarrotescentral.local,Avenida del Mercado 400,TRUE
+5,Proveedora Universal,NIT-100005,555-1005,soporte@universal.local,Calle Comercio 500,TRUE

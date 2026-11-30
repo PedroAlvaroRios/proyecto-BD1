@@ -1,0 +1,9 @@
+id_empleado,accion,tabla_afectada,id_registro_afectado,detalle_cambio
+1,INSERT,almacen,"1,2,3",Carga inicial de almacenes y personal operativo.
+2,MOVIMIENTO,movimiento,9,Recepción de bebidas fin de agosto en Almacén Central.
+1,MOVIMIENTO,movimiento,10,Despacho de mercadería a Supermercado La Estrella.
+1,AUDITORIA,auditoria_inventario,1,Cierre de conteo cíclico en Almacén Central.
+3,MOVIMIENTO,movimiento,12,Despacho de productos a Minimarket El Sol.
+4,MOVIMIENTO,movimiento,15,Despacho parcial a Comercializadora Norte.
+5,AUDITORIA,auditoria_inventario,3,Apertura de conteo aleatorio de lotes próximos a vencer.
+1,AJUSTE,movimiento,18,Ajuste controlado por merma de cloro doméstico.

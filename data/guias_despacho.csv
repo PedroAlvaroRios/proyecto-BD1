@@ -1,0 +1,5 @@
+id_guia,id_documento,id_transportista,numero_guia_seguimiento,estado_envio,bultos,peso_kg,fecha_despacho,id_empleado_preparador
+1,2,1,GUIA-2026-0001,ENTREGADO,4,28.500,2026-09-09 09:00:00,2
+2,3,3,GUIA-2026-0002,ENTREGADO,5,42.100,2026-10-06 10:30:00,4
+3,5,1,GUIA-2026-0003,EN_TRANSITO,2,12.400,2026-11-05 08:15:00,4
+4,6,2,GUIA-2026-0004,PREPARANDO,3,18.750,NULL,6

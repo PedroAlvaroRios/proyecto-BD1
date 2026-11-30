@@ -21,9 +21,13 @@ La extensión **PowerShell** es opcional y solo mejora la experiencia al usar Po
 
 ## Conectar desde Python
 
-La aplicación web y el ejemplo de conexión reutilizan la base MySQL `mini_mundo_almacen` creada por `almacen.sql`; no se instala una instancia adicional de la base de datos. Antes de ejecutarlos, asegúrate de que el servicio MySQL esté iniciado y que la base de datos ya exista.
+La aplicación web y el ejemplo de conexión reutilizan la base MySQL `mini_mundo_almacen` creada por `sql/01_schema_ddl.sql`; no se instala una instancia adicional de la base de datos. Antes de ejecutarlos, asegúrate de que el servicio MySQL esté iniciado y que la base de datos ya exista.
 
-Define las variables de conexión en PowerShell (usa las credenciales locales, no las guardes en el repositorio):
+Copia `.env.example` a `.env` o define las variables de conexión en PowerShell (usa credenciales locales, nunca las subas al repositorio):
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```powershell
 $env:DB_HOST = "localhost"
@@ -43,7 +47,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe .\python\connect_mysql.py
 ```
 
-El driver es **MySQL Connector/Python**, declarado en `requirements.txt`. La aplicación solo admite consultas `SELECT`; su frontend está en `vista` y el backend en `python/modelo`. Para iniciarla desde la raíz del repositorio:
+El driver es **MySQL Connector/Python**, declarado en `requirements.txt`. La aplicación utiliza el patrón DAO en `python/dao/` y solo admite consultas de lectura; su frontend está en `vista` y el backend en `python/modelo`. Para iniciarla desde la raíz del repositorio:
 
 ```powershell
 .\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
@@ -54,19 +58,23 @@ El servidor abre el navegador y muestra la dirección local en la terminal. Mant
 ## Preparar y ejecutar la base de datos MySQL
 
 1. Clonar el repositorio y abrir su carpeta raíz en VS Code o en una terminal.
-2. Abrir `almacen.sql` y cambiar la ruta absoluta de `LOAD DATA LOCAL INFILE` para que apunte al archivo `productos.csv` en la copia local del contribuidor. La ruta que contiene el script corresponde a la computadora donde se preparó y no funcionará automáticamente en otros equipos.
-3. Ejecutar `almacen.sql` conectado a MySQL. Por ejemplo, desde PowerShell, en la carpeta raíz:
+2. Configurar `.env` (copiando `.env.example`) y ejecutar el inicializador portable:
 
    ```powershell
-   mysql --local-infile=1 -u root -p < almacen.sql
+   .\.venv\Scripts\python.exe .\python\init_db.py
    ```
 
-   Cambiar `root` por el usuario local si corresponde. Si MySQL rechaza `LOCAL INFILE`, comprobar que `local_infile` esté habilitado en el servidor y en el cliente.
-4. Después de crear e importar el esquema base, hacer una copia de seguridad y ejecutar `wms_extension.sql` una sola vez. Crea las tablas del WMS y transforma el inventario actual para controlarlo por ubicación; conserva el inventario anterior como `inventario_resumen`. Esta migración no es para volver a ejecutarse.
-5. Si se necesitan registros ilustrativos para las consultas de documentos, pagos, despachos, lotes y auditorías, ejecutar opcionalmente `wms_datos_demo.sql`. Sus datos están marcados como demostrativos.
-6. Ejecutar `verificacion_csv.sql` para revisar los productos importados y `consultas.sql` para explorar las relaciones y los datos. `consultas.sql` contiene consultas de lectura.
+   O ejecutar manualmente los scripts en PowerShell mediante pipe (`|`, ya que PowerShell no admite `<`):
 
-`productos.csv` es el archivo importado por el script. `productos.txt` es una copia legible de los datos, no el archivo que carga `almacen.sql`. `Mini Mundo.txt` describe los requisitos del dominio. `prueba.sql` crea una base de datos separada llamada `crud_python` y es independiente del inventario.
+   ```powershell
+   Get-Content .\sql\01_schema_ddl.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+   Get-Content .\sql\02_seed_dml.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+   Get-Content .\sql\03_programabilidad_y_seguridad.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+   ```
+
+3. *(Opcional)* Ejecutar `sql\04_reportes_y_consultas.sql` (también cargado automáticamente por el servidor web) y `sql\05_analisis_rendimiento_y_pruebas.sql` para pruebas `EXPLAIN`, `PERFORMANCE_SCHEMA`, integridad y TCL.
+
+`productos.csv` y `productos.txt` permanecen como archivos de referencia del catálogo maestro cargado en `sql/02_seed_dml.sql`. `Mini Mundo.txt` describe los requisitos iniciales del dominio y [DOCUMENTACION_PROYECTO_BD1.md](./DOCUMENTACION_PROYECTO_BD1.md) consolida la especificación normalizada completa.
 
 ## Conexión desde SQLTools
 

@@ -1,0 +1,4 @@
+id_categoria,nombre,descripcion,activo
+1,Bebidas,"Aguas, jugos, lácteos y otras bebidas",TRUE
+2,Limpieza,Productos para limpieza e higiene del hogar,TRUE
+3,Abarrotes,"Alimentos secos, enlatados y productos de despensa",TRUE

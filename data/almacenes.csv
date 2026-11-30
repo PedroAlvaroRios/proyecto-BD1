@@ -1,0 +1,4 @@
+id_almacen,codigo,nombre,direccion,capacidad_m2,activo
+1,ALM-CEN,Almacén Central,Avenida Principal 123,1200.00,TRUE
+2,ALM-NOR,Almacén Norte,Calle Norte 45,750.00,TRUE
+3,ALM-SUR,Almacén Sur,Carretera Sur km 8,900.00,TRUE

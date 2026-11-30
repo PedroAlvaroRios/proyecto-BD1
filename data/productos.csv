@@ -1,0 +1,103 @@
+id_producto,sku,nombre,descripcion,precio_unitario,unidad_medida,id_categoria,activo
+1,SKU-0001,Agua mineral sin gas 600 ml,Línea bebidas y consumo rápido,0.75,UNIDAD,1,TRUE
+2,SKU-0002,Agua mineral con gas 600 ml,Línea bebidas y consumo rápido,0.85,UNIDAD,1,TRUE
+3,SKU-0003,Agua purificada 1 L,Línea bebidas y consumo rápido,1.10,LITRO,1,TRUE
+4,SKU-0004,Agua purificada 5 L,Línea bebidas y consumo rápido,3.50,LITRO,1,TRUE
+5,SKU-0005,Refresco de cola 350 ml,Línea bebidas y consumo rápido,0.90,UNIDAD,1,TRUE
+6,SKU-0006,Refresco de cola 2 L,Línea bebidas y consumo rápido,2.25,LITRO,1,TRUE
+7,SKU-0007,Refresco de naranja 350 ml,Línea bebidas y consumo rápido,0.90,UNIDAD,1,TRUE
+8,SKU-0008,Refresco de limon 350 ml,Línea bebidas y consumo rápido,0.90,UNIDAD,1,TRUE
+9,SKU-0009,Jugo de naranja 1 L,Línea bebidas y consumo rápido,2.80,LITRO,1,TRUE
+10,SKU-0010,Jugo de manzana 1 L,Línea bebidas y consumo rápido,2.80,LITRO,1,TRUE
+11,SKU-0011,Nectar de durazno 1 L,Línea bebidas y consumo rápido,2.60,LITRO,1,TRUE
+12,SKU-0012,Te frio de limon 500 ml,Línea bebidas y consumo rápido,1.50,UNIDAD,1,TRUE
+13,SKU-0013,Bebida isotonica de naranja 500 ml,Línea bebidas y consumo rápido,1.70,UNIDAD,1,TRUE
+14,SKU-0014,Bebida energetica 250 ml,Línea bebidas y consumo rápido,2.20,UNIDAD,1,TRUE
+15,SKU-0015,Leche entera 1 L,Línea bebidas y consumo rápido,1.80,LITRO,1,TRUE
+16,SKU-0016,Leche deslactosada 1 L,Línea bebidas y consumo rápido,2.10,LITRO,1,TRUE
+17,SKU-0017,Leche chocolatada 250 ml,Línea bebidas y consumo rápido,0.95,UNIDAD,1,TRUE
+18,SKU-0018,Yogur bebible de fresa 250 ml,Línea bebidas y consumo rápido,0.90,UNIDAD,1,TRUE
+19,SKU-0019,Yogur bebible natural 1 L,Línea bebidas y consumo rápido,2.60,LITRO,1,TRUE
+20,SKU-0020,Bebida de soya 1 L,Línea bebidas y consumo rápido,2.80,LITRO,1,TRUE
+21,SKU-0021,Cafe listo para beber 250 ml,Línea bebidas y consumo rápido,1.60,UNIDAD,1,TRUE
+22,SKU-0022,Te negro listo para beber 500 ml,Línea bebidas y consumo rápido,1.40,UNIDAD,1,TRUE
+23,SKU-0023,Agua de coco 330 ml,Línea bebidas y consumo rápido,1.75,UNIDAD,1,TRUE
+24,SKU-0024,Bebida de avena 1 L,Línea bebidas y consumo rápido,3.20,LITRO,1,TRUE
+25,SKU-0025,Refresco de uva 2 L,Línea bebidas y consumo rápido,2.25,LITRO,1,TRUE
+26,SKU-0026,Refresco de manzana 2 L,Línea bebidas y consumo rápido,2.25,LITRO,1,TRUE
+27,SKU-0027,Soda lima-limon 2 L,Línea bebidas y consumo rápido,2.25,LITRO,1,TRUE
+28,SKU-0028,Jarabe de frambuesa 500 ml,Línea bebidas y consumo rápido,2.90,UNIDAD,1,TRUE
+29,SKU-0029,Bebida concentrada de tamarindo 1 L,Línea bebidas y consumo rápido,3.10,LITRO,1,TRUE
+30,SKU-0030,Jugo de piña 1 L,Línea bebidas y consumo rápido,2.75,LITRO,1,TRUE
+31,SKU-0031,Jugo de tomate 1 L,Línea bebidas y consumo rápido,2.50,LITRO,1,TRUE
+32,SKU-0032,Agua tonica 1 L,Línea bebidas y consumo rápido,2.30,LITRO,1,TRUE
+33,SKU-0033,Bebida de malta 330 ml,Línea bebidas y consumo rápido,1.20,UNIDAD,1,TRUE
+34,SKU-0034,Bebida de aloe vera 500 ml,Línea bebidas y consumo rápido,1.90,UNIDAD,1,TRUE
+35,SKU-0035,Detergente en polvo 1 kg,Línea limpieza e higiene,4.50,KILOGRAMO,2,TRUE
+36,SKU-0036,Detergente liquido 1 L,Línea limpieza e higiene,5.20,LITRO,2,TRUE
+37,SKU-0037,Jabon para ropa en barra 200 g,Línea limpieza e higiene,1.10,UNIDAD,2,TRUE
+38,SKU-0038,Suavizante de ropa 1 L,Línea limpieza e higiene,3.80,LITRO,2,TRUE
+39,SKU-0039,Cloro domestico 1 L,Línea limpieza e higiene,1.30,LITRO,2,TRUE
+40,SKU-0040,Cloro domestico 2 L,Línea limpieza e higiene,2.20,LITRO,2,TRUE
+41,SKU-0041,Desinfectante de pino 1 L,Línea limpieza e higiene,2.75,LITRO,2,TRUE
+42,SKU-0042,Limpiador multiusos 1 L,Línea limpieza e higiene,2.90,LITRO,2,TRUE
+43,SKU-0043,Lavavajillas de limon 750 ml,Línea limpieza e higiene,2.50,UNIDAD,2,TRUE
+44,SKU-0044,Jabon liquido para manos 500 ml,Línea limpieza e higiene,3.10,UNIDAD,2,TRUE
+45,SKU-0045,Jabon de baño en barra,Línea limpieza e higiene,0.90,UNIDAD,2,TRUE
+46,SKU-0046,Limpiador de pisos de lavanda 1 L,Línea limpieza e higiene,2.80,LITRO,2,TRUE
+47,SKU-0047,Limpiavidrios 500 ml,Línea limpieza e higiene,2.40,UNIDAD,2,TRUE
+48,SKU-0048,Desengrasante de cocina 500 ml,Línea limpieza e higiene,3.20,UNIDAD,2,TRUE
+49,SKU-0049,Limpiador de inodoros 750 ml,Línea limpieza e higiene,2.60,UNIDAD,2,TRUE
+50,SKU-0050,Limpiador de baño 1 L,Línea limpieza e higiene,3.00,LITRO,2,TRUE
+51,SKU-0051,Esponja para trastes paquete de 3,Línea limpieza e higiene,1.50,PAQUETE,2,TRUE
+52,SKU-0052,Fibras abrasivas paquete de 5,Línea limpieza e higiene,2.00,PAQUETE,2,TRUE
+53,SKU-0053,Paño de microfibra,Línea limpieza e higiene,2.40,UNIDAD,2,TRUE
+54,SKU-0054,Bolsas de basura 30 L paquete de 10,Línea limpieza e higiene,2.30,PAQUETE,2,TRUE
+55,SKU-0055,Bolsas de basura 50 L paquete de 10,Línea limpieza e higiene,3.20,PAQUETE,2,TRUE
+56,SKU-0056,Toallas de papel paquete de 2 rollos,Línea limpieza e higiene,2.80,PAQUETE,2,TRUE
+57,SKU-0057,Papel higienico paquete de 4 rollos,Línea limpieza e higiene,3.60,PAQUETE,2,TRUE
+58,SKU-0058,Servilletas paquete de 100,Línea limpieza e higiene,1.50,PAQUETE,2,TRUE
+59,SKU-0059,Ambientador en aerosol 360 ml,Línea limpieza e higiene,3.50,UNIDAD,2,TRUE
+60,SKU-0060,Insecticida en aerosol 400 ml,Línea limpieza e higiene,4.20,UNIDAD,2,TRUE
+61,SKU-0061,Guantes de limpieza talla mediana,Línea limpieza e higiene,2.50,UNIDAD,2,TRUE
+62,SKU-0062,Cubeta plastica 10 L,Línea limpieza e higiene,5.50,UNIDAD,2,TRUE
+63,SKU-0063,Trapeador de algodon,Línea limpieza e higiene,4.80,UNIDAD,2,TRUE
+64,SKU-0064,Escoba de uso general,Línea limpieza e higiene,4.50,UNIDAD,2,TRUE
+65,SKU-0065,Cepillo para pisos,Línea limpieza e higiene,2.70,UNIDAD,2,TRUE
+66,SKU-0066,Gel antibacterial 500 ml,Línea limpieza e higiene,3.40,UNIDAD,2,TRUE
+67,SKU-0067,Toallitas limpiadoras paquete de 20,Línea limpieza e higiene,2.20,PAQUETE,2,TRUE
+68,SKU-0068,Arroz grano largo 1 kg,Línea despensa y abarrotes,1.60,KILOGRAMO,3,TRUE
+69,SKU-0069,Arroz grano largo 5 kg,Línea despensa y abarrotes,7.40,KILOGRAMO,3,TRUE
+70,SKU-0070,Frijol negro 1 kg,Línea despensa y abarrotes,2.80,KILOGRAMO,3,TRUE
+71,SKU-0071,Frijol rojo 1 kg,Línea despensa y abarrotes,3.10,KILOGRAMO,3,TRUE
+72,SKU-0072,Lenteja 1 kg,Línea despensa y abarrotes,2.50,KILOGRAMO,3,TRUE
+73,SKU-0073,Garbanzos 1 kg,Línea despensa y abarrotes,2.70,KILOGRAMO,3,TRUE
+74,SKU-0074,Azucar blanca 1 kg,Línea despensa y abarrotes,1.40,KILOGRAMO,3,TRUE
+75,SKU-0075,Harina de trigo 1 kg,Línea despensa y abarrotes,1.50,KILOGRAMO,3,TRUE
+76,SKU-0076,Harina de maiz 1 kg,Línea despensa y abarrotes,1.60,KILOGRAMO,3,TRUE
+77,SKU-0077,Pasta espagueti 500 g,Línea despensa y abarrotes,1.20,UNIDAD,3,TRUE
+78,SKU-0078,Pasta codito 500 g,Línea despensa y abarrotes,1.20,UNIDAD,3,TRUE
+79,SKU-0079,Avena en hojuelas 500 g,Línea despensa y abarrotes,1.90,UNIDAD,3,TRUE
+80,SKU-0080,Sal yodada 1 kg,Línea despensa y abarrotes,0.80,KILOGRAMO,3,TRUE
+81,SKU-0081,Aceite vegetal 1 L,Línea despensa y abarrotes,3.20,LITRO,3,TRUE
+82,SKU-0082,Aceite de oliva 500 ml,Línea despensa y abarrotes,6.50,UNIDAD,3,TRUE
+83,SKU-0083,Atun en agua 140 g,Línea despensa y abarrotes,1.75,UNIDAD,3,TRUE
+84,SKU-0084,Sardina en tomate 155 g,Línea despensa y abarrotes,1.50,UNIDAD,3,TRUE
+85,SKU-0085,Maiz enlatado 300 g,Línea despensa y abarrotes,1.20,UNIDAD,3,TRUE
+86,SKU-0086,Frijoles refritos 430 g,Línea despensa y abarrotes,1.90,UNIDAD,3,TRUE
+87,SKU-0087,Salsa de tomate 350 g,Línea despensa y abarrotes,1.35,UNIDAD,3,TRUE
+88,SKU-0088,Mayonesa 390 g,Línea despensa y abarrotes,2.80,UNIDAD,3,TRUE
+89,SKU-0089,Mostaza 200 g,Línea despensa y abarrotes,1.50,UNIDAD,3,TRUE
+90,SKU-0090,Galletas saladas 300 g,Línea despensa y abarrotes,1.60,UNIDAD,3,TRUE
+91,SKU-0091,Galletas dulces 250 g,Línea despensa y abarrotes,1.80,UNIDAD,3,TRUE
+92,SKU-0092,Cereal de maiz 500 g,Línea despensa y abarrotes,3.80,CAJA,3,TRUE
+93,SKU-0093,Cafe molido 250 g,Línea despensa y abarrotes,4.20,UNIDAD,3,TRUE
+94,SKU-0094,Chocolate en polvo 400 g,Línea despensa y abarrotes,3.60,UNIDAD,3,TRUE
+95,SKU-0095,Miel de abeja 500 g,Línea despensa y abarrotes,5.50,UNIDAD,3,TRUE
+96,SKU-0096,Mermelada de fresa 300 g,Línea despensa y abarrotes,2.60,UNIDAD,3,TRUE
+97,SKU-0097,Pan de molde 500 g,Línea despensa y abarrotes,2.20,UNIDAD,3,TRUE
+98,SKU-0098,Leche en polvo 400 g,Línea despensa y abarrotes,5.10,UNIDAD,3,TRUE
+99,SKU-0099,Sopa instantanea de pollo 70 g,Línea despensa y abarrotes,0.75,UNIDAD,3,TRUE
+100,SKU-0100,Pasta de tomate 210 g,Línea despensa y abarrotes,1.10,UNIDAD,3,TRUE
+101,SKU-0101,Refresco de guaraná edición 2023,Producto descontinuado histórico,1.00,UNIDAD,1,FALSE
+102,SKU-0102,Detergente fórmula anterior 500 g,Producto reemplazado de catálogo,2.10,UNIDAD,2,FALSE

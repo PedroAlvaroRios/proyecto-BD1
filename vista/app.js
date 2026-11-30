@@ -454,13 +454,24 @@ async function start() {
     const config = await requestJson("/api/config");
     for (const [name, value] of Object.entries(config)) {
       const field = elements.connectForm.elements.namedItem(name);
-      if (field && value) field.value = value;
+      if (field && typeof value === "string" && value) field.value = value;
     }
+    const fromField = elements.reportForm.elements.namedItem("from");
+    const toField = elements.reportForm.elements.namedItem("to");
+    if (fromField && !fromField.value) fromField.value = "2026-08-31";
+    if (toField && !toField.value) toField.value = "2026-11-30";
+
     const queries = await requestJson("/api/queries");
     state.queries = queries;
     renderQueryTabs();
     const status = await requestJson("/api/status");
-    setConnectionStatus(status.connected, status.connected ? "Conectado" : "Sin conexión");
+    const statusText = status.connected
+      ? `Conectado a ${status.database || "MySQL"}`
+      : "Sin conexión";
+    setConnectionStatus(status.connected, statusText);
+    if (status.connected) {
+      await refreshDashboard();
+    }
   } catch (error) {
     setConnectionStatus(false, "Error del servidor");
     elements.queryTitle.textContent = "No se pudo iniciar la interfaz";

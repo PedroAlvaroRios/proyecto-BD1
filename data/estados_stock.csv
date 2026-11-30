@@ -1,0 +1,5 @@
+id_estado,nombre,permite_venta,descripcion
+1,DISPONIBLE,TRUE,Stock apto para venta y despacho inmediato
+2,DANADO,FALSE,Mercadería con empaque o contenido dañado
+3,RESERVADO,FALSE,Stock comprometido en órdenes de despacho
+4,CUARENTENA,FALSE,Lote retenido por control de calidad

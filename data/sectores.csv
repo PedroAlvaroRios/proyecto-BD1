@@ -1,0 +1,5 @@
+id_sector,nombre,descripcion,activo
+1,Operaciones,Supervisión general y coordinación operativa,TRUE
+2,Recepción,"Descarga, inspección y registro de ingresos",TRUE
+3,Despacho,"Picking, embalaje y despacho de mercadería",TRUE
+4,Control de Calidad,"Verificación de lotes, vencimientos y auditoría",TRUE

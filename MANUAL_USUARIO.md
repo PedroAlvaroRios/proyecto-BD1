@@ -1,94 +1,57 @@
-# Manual de usuario — Sistema WMS Mini Mundo Almacén
+# Manual de Usuario — Sistema WMS Mini Mundo Almacén
 
 ## 1. Inicio
 
-1. Inicie MySQL.
-2. Abra PowerShell en la carpeta del proyecto.
-3. Active el entorno:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-.\.venv\Scripts\Activate.ps1
-```
-
-4. Inicie la aplicación:
+1. Asegúrese de que el servicio de **MySQL 8** esté iniciado y la base `mini_mundo_almacen` cargada con los scripts de `sql/`.
+2. Abra PowerShell en la carpeta raíz del proyecto.
+3. Inicie el servidor local:
 
 ```powershell
 .\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
 ```
 
-5. Abra la dirección que aparece en la terminal.
+4. Abra en el navegador la dirección mostrada en la terminal (por defecto `http://127.0.0.1:8080`).
 
 ## 2. Conectarse a MySQL
 
 En la tarjeta **Conexión MySQL**:
 
-- Servidor: normalmente `localhost`.
-- Puerto: normalmente `3306`.
-- Base de datos: `mini_mundo_almacen`.
-- Usuario: por ejemplo `root`.
-- Contraseña: la configurada localmente.
+- **Servidor:** `localhost`
+- **Puerto:** `3306`
+- **Base de datos:** `mini_mundo_almacen`
+- **Usuario:** `root` (o `wms_web_lectura` para solo lectura)
+- **Contraseña:** su clave local configurada en MySQL
 
-Pulse **Conectar**. El indicador superior cambia a **Conectado** cuando la conexión es correcta.
+Pulse **Conectar**. El indicador superior cambiará a **Conectado**.
 
-## 3. Consultar registros
+## 3. Explorador de Consultas y Relaciones
 
 En **Consultas y relaciones**:
 
-1. Seleccione una pestaña.
-2. Revise opcionalmente el SQL con **Ver SQL**.
-3. Pulse **Ejecutar consulta**.
-4. Los resultados aparecen en una tabla con encabezados y conteo de filas.
+1. Seleccione una pestaña (ej. *Catálogo y proveedores (N:M)*, *Picking FEFO*, *Alerta de stock crítico*, *Movimientos y detalle*, *Documentos y estado de cuenta*).
+2. Despliegue **Ver SQL** si desea inspeccionar la sentencia normalizada.
+3. Pulse **Ejecutar consulta** para visualizar la tabla de resultados.
 
-Las pestañas incluyen consultas generales e individuales, búsqueda por varios criterios, activos e inactivos, relaciones, funciones agregadas, fechas, subconsultas, ordenamientos y reportes.
+## 4. Dashboard Estadístico
 
-## 4. Dashboard estadístico
+Al conectarse, el panel muestra cinco gráficos actualizados automáticamente cada 60 segundos:
 
-Después de conectarse se muestran cinco gráficos:
+- **Stock por almacén**
+- **Tipo de movimientos** (`ENTRADA`, `SALIDA`, `AJUSTE`)
+- **Inventario por estado** (`DISPONIBLE`, `DANADO`, `RESERVADO`, `CUARENTENA`)
+- **Top 10 productos movidos**
+- **Movimientos mensuales** (últimos 12 meses)
 
-- Stock por almacén.
-- Entradas y salidas.
-- Inventario por estado.
-- Diez productos con mayor movimiento.
-- Movimientos mensuales de los últimos 12 meses.
-
-Los gráficos se actualizan al conectarse y cada 60 segundos. Cambiar los datos en MySQL y esperar la actualización basta para verlos reflejados.
-
-Cada gráfico muestra título, leyenda, valores numéricos y porcentajes en los gráficos circulares.
-
-## 5. Generar reportes
+## 5. Reportes del Sistema
 
 En **Reportes del sistema**:
 
-1. Seleccione el tipo de reporte.
-2. Para reportes por fechas, indique **Desde** y **Hasta**.
+1. Seleccione el tipo de reporte (`Reporte general`, `Por fechas`, `Resumido por agrupación`, `Detallado por producto`, `Histórico`, `Top 10`, `Alertas`).
+2. Para el reporte por fechas, especifique el rango **Desde** y **Hasta**.
 3. Pulse **Generar reporte**.
 
-Tipos disponibles:
+## 6. Interpretación Operativa
 
-- General del sistema.
-- Filtrado por fechas.
-- Resumido por agrupación.
-- Detallado por entidad principal.
-- Histórico.
-- Diez registros más relevantes.
-- Alertas de reposición.
-
-## 6. Interpretar alertas
-
-- Una alerta de reposición aparece cuando el stock vendible llega al punto de reorden.
-- Las consultas FEFO ordenan lotes vigentes por fecha de vencimiento para escoger primero los lotes que vencen antes.
-- Los estados dañados, reservados o en cuarentena no se consideran disponibles para venta.
-
-## 7. Cerrar el sistema
-
-1. Cierre la pestaña del navegador.
-2. En la terminal presione `Ctrl+C`.
-
-## 8. Problemas frecuentes
-
-- **Sin conexión:** confirme que MySQL está iniciado y que la contraseña es correcta.
-- **Base desconocida:** ejecute primero `almacen.sql`.
-- **Tablas WMS inexistentes:** ejecute `wms_extension.sql` una sola vez.
-- **Puerto ocupado o bloqueado:** quite `WMS_HTTP_PORT` y reinicie para que el servidor seleccione uno disponible.
-- **No aparecen datos:** ejecute `wms_datos_demo.sql` opcional o cargue datos reales.
+- **Alertas de reposición:** aparecen cuando el stock vendible (`permite_venta = TRUE`) por almacén y producto es menor o igual al `punto_reorden`.
+- **Picking FEFO:** prioriza lotes `APROBADO` ordenados por `fecha_vencimiento` ascendente para despachar primero los productos próximos a vencer.
+- **Cierre:** cierre la pestaña del navegador y presione `Ctrl+C` en la terminal.

@@ -1,102 +1,82 @@
-# Manual técnico — Sistema WMS Mini Mundo Almacén
+# Manual Técnico — Sistema WMS Mini Mundo Almacén
 
 ## 1. Arquitectura
 
-El sistema utiliza una arquitectura local separada por responsabilidades:
+El sistema implementa una arquitectura por capas separada por responsabilidades:
 
-- `vista/`: HTML, CSS y JavaScript de la interfaz.
-- `python/modelo/`: servidor HTTP y acceso a MySQL mediante MySQL Connector/Python.
-- `almacen.sql`: creación del esquema base y carga inicial de productos.
-- `wms_extension.sql`: ampliación logística del WMS.
-- `wms_datos_demo.sql`: datos opcionales de demostración.
-- `consultas.sql`: consultas operativas, reportes y consultas críticas.
+- **`sql/`**: Scripts modulares para MySQL 8.0+ (`01_schema_ddl.sql`, `02_seed_dml.sql`, `03_programabilidad_y_seguridad.sql`, `04_reportes_y_consultas.sql`, `05_analisis_rendimiento_y_pruebas.sql`).
+- **`python/config.py`**: Lectura de variables de entorno y archivo `.env` (referencia en `.env.example`).
+- **`python/dao/`**: Patrón DAO (`DatabaseConnectionManager` en `conexion.py` y `WmsDao` en `wms_dao.py`) con consultas SQL parametrizadas (`%s`) y manejo transaccional (`commit()` / `rollback()`).
+- **`python/modelo/servidor_wms.py`**: Servidor HTTP local (`127.0.0.1`) que sirve la vista y expone la API REST interna de solo lectura.
+- **`vista/`**: Frontend estático (`index.html`, `styles.css`, `app.js`) con Canvas API.
 
-El navegador no accede directamente a MySQL. El servidor escucha únicamente en `127.0.0.1`, aplica CORS/origen local y permite únicamente consultas `SELECT` registradas o reportes SQL parametrizados de lectura.
+El navegador nunca accede directamente a MySQL. El backend valida origen local y permite únicamente sentencias `SELECT` o CTEs `WITH ... SELECT` registradas o parametrizadas.
 
 ## 2. Requisitos
 
 - Windows 10/11.
 - Python 3.10 o posterior.
-- MySQL 8.0.16 o posterior.
-- MySQL Connector/Python, definido en `requirements.txt`.
+- MySQL 8.0.16 o posterior (`InnoDB`, soporte completo de `CHECK`, `CREATE ROLE` y `EXPLAIN ANALYZE`).
+- `mysql-connector-python>=9.4,<10` (definido en `requirements.txt`).
 - Navegador moderno con soporte Canvas.
 
-## 3. Instalación
+## 3. Instalación y Configuración
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-## 4. Creación de la base de datos
+Completar `.env` localmente (el archivo `.env` está excluido en `.gitignore`).
 
-1. Iniciar MySQL 8.
-2. Configurar `local_infile` si se usa `LOAD DATA LOCAL INFILE`.
-3. Ajustar la ruta de `productos.csv` dentro de `almacen.sql` si fuera necesario.
-4. Ejecutar:
+## 4. Creación de la Base de Datos (PowerShell sin operador `<`)
+
+Método recomendado (ejecuta `01_schema_ddl.sql`, carga los CSV de `data/` y aplica `03_programabilidad_y_seguridad.sql`):
 
 ```powershell
-mysql --local-infile=1 -u root -p < almacen.sql
-mysql -u root -p mini_mundo_almacen < wms_extension.sql
-mysql -u root -p mini_mundo_almacen < wms_datos_demo.sql
+.\.venv\Scripts\python.exe .\python\init_db.py
 ```
 
-`wms_datos_demo.sql` es opcional y puede omitir el último comando.
+Alternativa manual en PowerShell mediante pipe (`|`):
+
+```powershell
+Get-Content .\sql\01_schema_ddl.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+Get-Content .\sql\02_seed_dml.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+Get-Content .\sql\03_programabilidad_y_seguridad.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+Get-Content .\sql\05_analisis_rendimiento_y_pruebas.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+```
+
+> **Nota:** `01_schema_ddl.sql` recrea `mini_mundo_almacen` limpiamente. `03_programabilidad_y_seguridad.sql` crea las vistas, triggers, procedimientos almacenados TCL y roles DCL (`rol_wms_admin`, `rol_wms_operador`, `rol_wms_auditor`, `rol_wms_consulta`).
 
 ## 5. Ejecución
 
 ```powershell
+.\.venv\Scripts\python.exe .\python\connect_mysql.py
 .\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
 ```
 
-El servidor muestra la URL real asignada. Se puede fijar un puerto válido:
+Para fijar un puerto específico:
 
 ```powershell
 $env:WMS_HTTP_PORT = "8081"
 .\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
 ```
 
-## 6. API interna
+## 6. API Interna
 
-- `GET /api/config`: devuelve valores predeterminados de conexión.
-- `GET /api/status`: indica si existe una conexión MySQL activa.
-- `GET /api/queries`: devuelve las pestañas del archivo `consultas.sql`.
-- `POST /api/connect`: crea la conexión MySQL.
-- `POST /api/queries/run`: ejecuta una consulta registrada de lectura.
-- `POST /api/dashboard`: obtiene los datos de los cinco gráficos.
-- `POST /api/reports`: genera reportes generales, por fechas, agrupados, detallados, históricos, top 10 y alertas.
+- `GET /api/config`: devuelve los valores predeterminados de conexión (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`).
+- `GET /api/status`: indica si existe conexión MySQL activa.
+- `GET /api/queries`: devuelve las pestañas `-- @tab:` cargadas desde `sql/04_reportes_y_consultas.sql`.
+- `POST /api/connect`: establece la conexión mediante `DatabaseConnectionManager.connect()`.
+- `POST /api/queries/run`: ejecuta una consulta de lectura registrada a través de `WmsDao.execute_query_tab()`.
+- `POST /api/dashboard`: obtiene las 5 series estadísticas mediante `WmsDao.get_dashboard_charts()`.
+- `POST /api/reports`: genera reportes parametrizados (`general`, `dates`, `grouped`, `detailed`, `historical`, `top10`, `alerts`) mediante `WmsDao.get_report()`.
 
-Todas las rutas POST de modificación deben conservarse como consultas de lectura desde el navegador; la aplicación no expone edición directa ni escritura arbitraria.
+## 7. Seguridad y Diagnóstico
 
-## 7. Dashboard
-
-Los cinco gráficos consultan MySQL al conectarse y cada 60 segundos:
-
-1. Stock por almacén: distribución de existencias.
-2. Entradas y salidas: movimientos por tipo.
-3. Inventario por estado: disponibles, dañados, reservados y cuarentena.
-4. Top 10: productos con mayor cantidad movida.
-5. Movimientos mensuales: actividad de los últimos 12 meses.
-
-Cada gráfico incluye título, leyenda, valores y porcentaje cuando corresponde.
-
-## 8. Consultas implementadas
-
-`consultas.sql` contiene consulta general, consulta por clave primaria, búsqueda por múltiples criterios, registros activos e inactivos, consultas de tres tablas, agregaciones, fechas, subconsultas, filtros avanzados y reportes obligatorios.
-
-## 9. Seguridad y continuidad
-
-- No se guarda la contraseña en el servidor ni en el navegador.
-- Las variables de entorno contienen únicamente valores predeterminados.
-- Realizar respaldos antes de ejecutar migraciones.
-- `wms_extension.sql` está diseñada como migración de una sola vez.
-- Limitar el acceso físico al puerto local es una medida adicional.
-
-## 10. Diagnóstico
-
-- `10013`: cambiar o quitar `WMS_HTTP_PORT`.
-- `Access denied for user`: revisar usuario y contraseña.
-- Base desconocida: ejecutar primero `almacen.sql`.
-- Tabla inexistente: ejecutar `wms_extension.sql`.
-- `LOAD DATA LOCAL INFILE`: habilitar el servidor y el cliente antes de importar.
+- No se almacenan contraseñas en el repositorio ni en el navegador.
+- El usuario de aplicación web sugerido (`'wms_web_lectura'@'localhost'`) posee únicamente el rol `rol_wms_consulta` (`SELECT`).
+- **Error `10013`:** cambiar o quitar `WMS_HTTP_PORT`.
+- **Error de conexión / base desconocida:** verificar servicio MySQL 8 y orden de ejecución `01` → `02` → `03`.

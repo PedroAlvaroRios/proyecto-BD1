@@ -17,5 +17,6 @@
             "askForPassword": true,
             "group": "Local instance MySQL80"
         }
-    ]
+    ],
+    "python.terminal.useEnvFile": true
 }

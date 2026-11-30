@@ -1,0 +1,4 @@
+id_transportista,nombre,nit,telefono,activo
+1,TransLogística Express S.A.,NIT-300001,555-3001,TRUE
+2,Rutas del Sur Ltda.,NIT-300002,555-3002,TRUE
+3,CargoNorte S.R.L.,NIT-300003,555-3003,TRUE

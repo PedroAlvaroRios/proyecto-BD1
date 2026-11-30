@@ -1,0 +1,4 @@
+id_auditoria,fecha_auditoria,tipo,estado,observacion,id_almacen,id_empleado_auditor
+1,2026-10-28 11:00:00,CICLICA,CERRADA,Conteo cíclico pasillo A y B Central,1,1
+2,2026-11-20 09:30:00,GENERAL,EN_PROCESO,Revisión general Almacén Norte,2,3
+3,2026-11-28 15:00:00,ALEATORIA,ABIERTA,Verificación de lotes próximos a vencer Sur,3,5

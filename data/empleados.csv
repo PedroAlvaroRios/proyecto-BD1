@@ -1,0 +1,7 @@
+id_empleado,codigo_empleado,nombre,apellido,cargo,telefono,correo,id_almacen,id_sector,activo,fecha_ingreso
+1,EMP-001,Ana,Pérez,Administradora,555-0101,ana.perez@wms-almacen.local,1,1,TRUE,2023-01-15
+2,EMP-002,Luis,García,Almacenista,555-0102,luis.garcia@wms-almacen.local,1,2,TRUE,2023-03-10
+3,EMP-003,María,López,Supervisora,555-0103,maria.lopez@wms-almacen.local,2,1,TRUE,2023-05-20
+4,EMP-004,Carlos,Rojas,Almacenista,555-0104,carlos.rojas@wms-almacen.local,2,3,TRUE,2024-02-01
+5,EMP-005,Elena,Mendoza,Encargada,555-0105,elena.mendoza@wms-almacen.local,3,4,TRUE,2024-04-12
+6,EMP-006,Jorge,Díaz,Almacenista,555-0106,jorge.diaz@wms-almacen.local,3,3,TRUE,2024-08-05
