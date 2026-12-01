@@ -52,9 +52,18 @@ Copy-Item .env.example .env
 
 Salida esperada: `23 tablas, 6 vistas, 6 triggers, 3 procedimientos` y `386 filas` cargadas.
 
-### 2. Iniciar la aplicación web
+*(Alternativa manual en PowerShell usando `|` en lugar de `<`:)*
 
 ```powershell
+Get-Content .\sql\01_schema_ddl.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+Get-Content .\sql\02_seed_dml.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+Get-Content .\sql\03_programabilidad_y_seguridad.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p mini_mundo_almacen
+```
+
+### 2. Verificar conexión e iniciar la aplicación web
+
+```powershell
+.\.venv\Scripts\python.exe .\python\connect_mysql.py
 .\.venv\Scripts\python.exe .\python\modelo\servidor_wms.py
 ```
 

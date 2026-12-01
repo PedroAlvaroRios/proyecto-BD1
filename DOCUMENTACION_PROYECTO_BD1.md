@@ -6,19 +6,39 @@
 
 ## Contenido
 
-- [1. Mini Mundo](#1-mini-mundo)
-- [2. Descripción del Problema](#2-descripción-del-problema)
-- [3. Justificación](#3-justificación)
-- [4. Objetivos](#4-objetivos)
-- [5. Delimitación](#5-delimitación)
-- [6. Relevancia](#6-relevancia)
-- [7. Herramientas Sugeridas](#7-herramientas-sugeridas)
-- [8. Tópicos Clave Cubiertos por el Proyecto](#8-tópicos-clave-cubiertos-por-el-proyecto)
-- [9. Anexo Técnico A: Análisis de los 12 Principios de Codd](#9-anexo-técnico-a-análisis-de-los-12-principios-de-codd)
-- [10. Anexo Técnico B: Proceso Paso a Paso de Normalización (UNF → 5FN)](#10-anexo-técnico-b-proceso-paso-a-paso-de-normalización-unf--5fn)
-- [11. Anexo Técnico C: Diagrama Entidad-Relación (DER)](#11-anexo-técnico-c-diagrama-entidad-relación-der)
-- [12. Anexo Técnico D: Modelo Relacional Detallado](#12-anexo-técnico-d-modelo-relacional-detallado)
-- [13. Anexo Técnico E: Diccionario de Datos Completo](#13-anexo-técnico-e-diccionario-de-datos-completo)
+- [UNIVERSIDAD NUR](#universidad-nur)
+  - [BASE DE DATOS - I | Proyecto Semestral](#base-de-datos---i--proyecto-semestral)
+    - [Sistema de Gestión de Almacenes con Trazabilidad Logística (WMS — `mini_mundo_almacen`)](#sistema-de-gestión-de-almacenes-con-trazabilidad-logística-wms--mini_mundo_almacen)
+  - [Contenido](#contenido)
+  - [1. Mini Mundo](#1-mini-mundo)
+  - [2. Descripción del Problema](#2-descripción-del-problema)
+  - [3. Justificación](#3-justificación)
+  - [4. Objetivos](#4-objetivos)
+    - [Objetivo General](#objetivo-general)
+    - [Objetivos Específicos](#objetivos-específicos)
+  - [5. Delimitación](#5-delimitación)
+    - [Alcance del Proyecto](#alcance-del-proyecto)
+    - [Exclusiones](#exclusiones)
+  - [6. Relevancia](#6-relevancia)
+  - [7. Herramientas Sugeridas](#7-herramientas-sugeridas)
+  - [8. Tópicos Clave Cubiertos por el Proyecto](#8-tópicos-clave-cubiertos-por-el-proyecto)
+  - [9. Anexo Técnico A: Análisis de los 12 Principios de Codd](#9-anexo-técnico-a-análisis-de-los-12-principios-de-codd)
+  - [10. Anexo Técnico B: Proceso Paso a Paso de Normalización (UNF → 5FN)](#10-anexo-técnico-b-proceso-paso-a-paso-de-normalización-unf--5fn)
+    - [10.1 Estado Inicial: Forma No Normalizada (UNF)](#101-estado-inicial-forma-no-normalizada-unf)
+    - [10.2 Transformación a Primera Forma Normal (1FN)](#102-transformación-a-primera-forma-normal-1fn)
+    - [10.3 Transformación a Segunda Forma Normal (2FN)](#103-transformación-a-segunda-forma-normal-2fn)
+    - [10.4 Transformación a Tercera Forma Normal (3FN)](#104-transformación-a-tercera-forma-normal-3fn)
+    - [10.5 Validación de Forma Normal de Boyce-Codd (BCNF)](#105-validación-de-forma-normal-de-boyce-codd-bcnf)
+    - [10.6 Evaluación de Cuarta Forma Normal (4FN) y Quinta Forma Normal (5FN)](#106-evaluación-de-cuarta-forma-normal-4fn-y-quinta-forma-normal-5fn)
+  - [11. Anexo Técnico C: Diagrama Entidad-Relación (DER)](#11-anexo-técnico-c-diagrama-entidad-relación-der)
+  - [12. Anexo Técnico D: Modelo Relacional Detallado](#12-anexo-técnico-d-modelo-relacional-detallado)
+    - [Seguridad Aplicativa y RBAC (Backend + Base de Datos)](#seguridad-aplicativa-y-rbac-backend--base-de-datos)
+  - [13. Anexo Técnico E: Diccionario de Datos Completo](#13-anexo-técnico-e-diccionario-de-datos-completo)
+  - [14. Anexo Técnico F: Programabilidad, TCL y Seguridad DCL/RBAC](#14-anexo-técnico-f-programabilidad-tcl-y-seguridad-dclrbac)
+    - [14.1 Vistas de Negocio (6)](#141-vistas-de-negocio-6)
+    - [14.2 Triggers de Integridad (6)](#142-triggers-de-integridad-6)
+    - [14.3 Procedimientos Almacenados con TCL (3)](#143-procedimientos-almacenados-con-tcl-3)
+    - [14.4 Roles DCL en MySQL y Usuarios RBAC en la Web](#144-roles-dcl-en-mysql-y-usuarios-rbac-en-la-web)
 
 ---
 
@@ -30,7 +50,7 @@ Dentro de cada almacén existen ubicaciones físicas (`ubicacion`) identificadas
 
 El inventario (`inventario`) registra la cantidad existente exacta por cada terna `(ubicacion, lote, estado_stock)`, diferenciando mercadería `DISPONIBLE`, `DANADO`, `RESERVADO` o en `CUARENTENA`. Cada par `(almacen, producto)` posee políticas de reposición en `regla_reorden` (`stock_minimo`, `punto_reorden`, `stock_maximo`).
 
-Las operaciones de ingreso, salida o ajuste se registran como movimientos (`movimiento`) encabezados por un empleado responsable —cuya asignación determina el almacén donde ocurre la operación— y detallados por ubicación y lote en `detalle_movimiento`. El ciclo administrativo se completa con documentos contables (`documento_contable` emitidos a proveedores o clientes `cliente`), pagos (`pago`), guías de despacho (`guia_despacho`) asignadas a transportistas (`transportista`), auditorías físicas (`auditoria_inventario` y `auditoria_inventario_detalle`) y una bitácora de auditoría (`log_historico`).
+Las operaciones de ingreso, salida o ajuste se registran como movimientos (`movimiento`) encabezados por un empleado responsable —cuya asignación determina el almacén donde ocurre la operación— y detallados por ubicación y lote en `detalle_movimiento`. El ciclo administrativo se completa con documentos contables (`documento_contable` emitidos a proveedores o clientes `cliente`), pagos (`pago`), guías de despacho (`guia_despacho`) asignadas a transportistas (`transportista`), auditorías físicas (`auditoria_inventario` y `auditoria_inventario_detalle`), bitácora de auditoría (`log_historico`, expuesta también como vista `bitacora`) y usuarios del sistema (`usuario_sistema`) con control de acceso por roles (`ADMIN` y `USUARIO`).
 
 ---
 
@@ -73,9 +93,9 @@ Diseñar, normalizar e implementar una base de datos relacional robusta en MySQL
 ### Objetivos Específicos
 - Aplicar rigurosamente la teoría de normalización desde **UNF** hasta **1FN, 2FN, 3FN, BCNF, 4FN y 5FN**, validando los **12 Principios de Codd**.
 - Implementar integridad referencial, de entidad y de dominio mediante restricciones DDL explícitas (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, `ENUM`, `NOT NULL`).
-- Desarrollar programabilidad en base de datos mediante **Vistas**, **Triggers**, **Procedimientos Almacenados** con control transaccional **TCL** (`START TRANSACTION`, `SAVEPOINT`, `COMMIT`, `ROLLBACK`) y esquema de privilegios **DCL** (`CREATE ROLE`, `GRANT`).
+- Desarrollar programabilidad en base de datos mediante **Vistas** (`6` vistas incluyendo `bitacora`), **Triggers** (`6` triggers), **Procedimientos Almacenados** con control transaccional **TCL** (`START TRANSACTION`, `SAVEPOINT`, `COMMIT`, `ROLLBACK`) y esquema de privilegios **DCL** (`CREATE ROLE`, `GRANT`).
 - Optimizar consultas SQL críticas mediante indexación explícita y diagnóstico con `EXPLAIN`, `EXPLAIN ANALYZE`, `SHOW STATUS` y `PERFORMANCE_SCHEMA`, generando reportes gerenciales y operativos clave del negocio.
-- Refactorizar el backend Python aplicando el **Patrón DAO**, consultas parametrizadas (`%s`) y externalización de credenciales (`.env.example`).
+- Refactorizar el backend Python aplicando el **Patrón DAO** (`wms_dao.py`, `auth_dao.py`, `admin_dao.py`), carga portable de `23` archivos CSV (`init_db.py`), autenticación **PBKDF2-SHA256** (`security.py`) con control **RBAC** (`ADMIN` / `USUARIO`) y externalización de credenciales (`.env.example`).
 
 ---
 
@@ -106,8 +126,8 @@ Diseñar, normalizar e implementar una base de datos relacional robusta en MySQL
 | Categoría | Herramienta / Tecnología | Uso en el Proyecto |
 | :--- | :--- | :--- |
 | **Motor de Base de Datos** | **MySQL 8.0+** (Motor `InnoDB`, `utf8mb4_unicode_ci`) | Almacenamiento relacional, integridad referencial/CHECK, vistas, triggers, SPs TCL y roles DCL. |
-| **Lenguaje Backend** | **Python 3.10+** (`mysql-connector-python>=9.4,<10`) | Capa DAO (`python/dao/`), consultas parametrizadas y servidor HTTP local (`servidor_wms.py`). |
-| **Frontend Web** | **HTML5, CSS3, JavaScript (Canvas API)** | Interfaz de control (`vista/`), explorador SQL por pestañas, reportes y 5 gráficos en tiempo real. |
+| **Lenguaje Backend** | **Python 3.10+** (`mysql-connector-python>=9.4,<10`) | Carga portable CSV (`init_db.py`), hashing PBKDF2 (`security.py`), capa DAO (`python/dao/`), sesiones RBAC y servidor HTTP local (`servidor_wms.py`). |
+| **Frontend Web** | **HTML5, CSS3, JavaScript (Canvas API)** | Interfaz de control (`vista/`) con Login RBAC, edición en vivo (`ADMIN`), explorador SQL (23 pestañas), 7 reportes y 5 gráficos en tiempo real. |
 | **IDE de Desarrollo** | **Visual Studio Code** | Edición de scripts SQL, código Python y documentación Markdown. |
 | **SGBD / Administración** | **MySQL Workbench / MySQL CLI (`mysql.exe`)** | Ejecución ordenada de scripts DDL/DML/TCL/DCL y administración de usuarios/roles. |
 | **Análisis y Optimización** | `EXPLAIN`, `EXPLAIN ANALYZE`, `SHOW STATUS`, `PERFORMANCE_SCHEMA` | Evaluación de planes de ejecución, uso de índices `IDX_` y medición de latencia SQL. |
@@ -133,14 +153,14 @@ A continuación se evalúa el cumplimiento de los 12 principios fundamentales de
 | :-: | :--- | :--- |
 | **1** | **Unicidad de registros** | Toda tabla posee `PRIMARY KEY` (`AUTO_INCREMENT` o clave compuesta) y claves naturales únicas (`uq_producto_sku`, `uq_almacen_codigo`, `uq_ubicacion_codigo_barras`, `uq_inventario_ubicacion_lote_estado`). |
 | **2** | **Integridad de entidad** | Ninguna clave primaria ni componente de clave primaria compuesta admite `NULL` (`NOT NULL` obligatorio, corrigiendo el antiguo `id_lote NULL` en `inventario`). |
-| **3** | **Integridad referencial** | Todas las relaciones usan `FOREIGN KEY` explícitas (`fk_<tabla>_<ref>`) con `ON UPDATE CASCADE` y `ON DELETE RESTRICT` (o `CASCADE` solo en líneas dependientes de cabecera y `SET NULL` en bitácora). |
+| **3** | **Integridad referencial** | Todas las relaciones usan `FOREIGN KEY` explícitas (`fk_<tabla>_<ref>`) con `ON UPDATE CASCADE` y `ON DELETE RESTRICT` (o `CASCADE` en líneas dependientes de cabecera y `SET NULL` en `log_historico` y `usuario_sistema`). |
 | **4** | **Integridad de dominio** | Uso estricto de tipos (`DECIMAL(12,2)`, `INT UNSIGNED`, `DATE`, `DATETIME`, `BOOLEAN`), `ENUM` para estados cerrados y cláusulas `CHECK` (`capacidad_m2 > 0`, `precio_unitario > 0`, `cantidad > 0`, `fecha_vencimiento >= fecha_fabricacion`). |
 | **5** | **Dependencias funcionales completas** | En relaciones con clave compuesta (`producto_proveedor`, `regla_reorden`, `detalle_movimiento`, `auditoria_inventario_detalle`), todo atributo no clave depende de la clave completa y no de una parte. |
 | **6** | **Eliminación de dependencias parciales** | Ningún atributo descriptivo de `producto`, `proveedor`, `almacen` o `movimiento` reside en tablas de detalle N:M; cada entidad mantiene sus atributos propios. |
 | **7** | **Eliminación de dependencias transitivas** | Se removieron `id_almacen` e `id_producto` de `inventario`, `id_almacen` de `movimiento`, `diferencia` de `auditoria_inventario_detalle`, y se separó `transportista` de `guia_despacho`. |
 | **8** | **Determinación por claves candidatas (BCNF)** | Todo determinante funcional no trivial en cada tabla es superclave (ej. en `ubicacion`, tanto `{id_ubicacion}`, `{codigo_barras}` como `{id_almacen, pasillo, estanteria, nivel, bin}` son claves candidatas). |
-| **9** | **Separación de conceptos** | Cada tabla modela un único hecho: almacenes, sectores, empleados, productos, relación producto-proveedor, lotes, ubicaciones, inventario, movimientos, documentos, pagos, transportistas, guías, auditorías y logs. |
-| **10** | **Independencia lógica y física** | Las vistas (`v_inventario_detallado`, `v_movimientos_detallados`, `v_alertas_reorden`) aíslan a la aplicación Python de cambios internos de almacenamiento; la capa DAO separa SQL de la interfaz HTTP/HTML. |
+| **9** | **Separación de conceptos** | Cada tabla modela un único hecho: almacenes, sectores, empleados, productos, relación producto-proveedor, lotes, ubicaciones, inventario, movimientos, documentos, pagos, transportistas, guías, auditorías, logs y usuarios RBAC (`usuario_sistema`). |
+| **10** | **Independencia lógica y física** | Las vistas (`v_inventario_detallado`, `v_movimientos_detallados`, `v_alertas_reorden`, `v_auditoria_diferencias`, `v_estado_cuentas_documentos`, `bitacora`) aíslan a la aplicación Python de cambios internos de almacenamiento; la capa DAO separa SQL de la interfaz HTTP/HTML. |
 | **11** | **Atomicidad de valores** | Cada columna almacena un único dato escalar indivisible: nombre y apellido separados en `empleado`; pasillo, estantería, nivel y bin separados en `ubicacion`; líneas detalladas en filas individuales en `detalle_movimiento`. |
 | **12** | **Escalabilidad y extensibilidad** | Diseño preparado para nuevos almacenes, múltiples proveedores por producto (`producto_proveedor`), nuevos estados de stock (`estado_stock`) y partición modular de scripts SQL. |
 
@@ -696,3 +716,33 @@ Esquema relacional oficial en `sql/01_schema_ddl.sql` (`InnoDB`, `utf8mb4_unicod
 | `usuario_sistema` | `id_empleado` | `INT UNSIGNED` | SÍ | FK, IDX | `REF empleado, ON DELETE SET NULL` | Empleado vinculado en nómina |
 | `usuario_sistema` | `activo` | `BOOLEAN` | NO | — | `DEFAULT TRUE` | Habilita o bloquea acceso |
 | `usuario_sistema` | `creado_en` | `TIMESTAMP` | NO | — | `DEFAULT CURRENT_TIMESTAMP` | Fecha y hora de creación |
+
+---
+
+## 14. Anexo Técnico F: Programabilidad, TCL y Seguridad DCL/RBAC
+
+Implementación definida en [sql/03_programabilidad_y_seguridad.sql](./sql/03_programabilidad_y_seguridad.sql):
+
+### 14.1 Vistas de Negocio (6)
+- `v_inventario_detallado`: Consolida existencias por almacén, ubicación, producto, categoría, lote y estado de stock.
+- `v_movimientos_detallados`: Reconstruye el almacén vía `empleado.id_almacen`, detalle por ubicación/lote y totales con impuesto.
+- `v_alertas_reorden`: Compara stock vendible (`permite_venta = TRUE`) frente a `punto_reorden` en `regla_reorden`.
+- `v_auditoria_diferencias`: Calcula dinámicamente `diferencia = cantidad_fisica - cantidad_sistema` sin redundancia 3FN.
+- `v_estado_cuentas_documentos`: Consolida `monto_total`, `total_pagado` y `saldo_pendiente` por documento contable.
+- `bitacora`: Vista alias sobre `log_historico` con el nombre completo del empleado responsable.
+
+### 14.2 Triggers de Integridad (6)
+- `trg_documento_bi_contraparte` / `trg_documento_bu_contraparte`: Garantizan exclusividad `id_proveedor XOR id_cliente`.
+- `trg_lote_bu_validar_calidad`: Impide aprobar (`APROBADO`) lotes cuya `fecha_vencimiento` ya caducó.
+- `trg_detalle_movimiento_ai`: Valida pertenencia almacén-ubicación, actualiza `inventario` (`AS nuevo ON DUPLICATE KEY UPDATE`) y registra en `log_historico`.
+- `trg_pago_bi_validar`: Impide pagar documentos `ANULADO` o exceder `monto_total`.
+- `trg_pago_ai_actualizar_estado`: Actualiza automáticamente `documento_contable.estado` (`PAGADO_PARCIAL` / `PAGADO`) y registra en `log_historico`.
+
+### 14.3 Procedimientos Almacenados con TCL (3)
+- `sp_registrar_movimiento_simple`: `START TRANSACTION`, `SAVEPOINT sp_despues_cabecera`, `EXIT HANDLER` con `ROLLBACK; RESIGNAL;` y `COMMIT`.
+- `sp_registrar_pago_documento`: Bloqueo pesimista `FOR UPDATE` sobre `documento_contable` y confirmación atómica.
+- `sp_cerrar_auditoria_inventario`: Verifica líneas contadas, crea `SAVEPOINT sp_antes_cierre`, cierra la auditoría y registra trazabilidad.
+
+### 14.4 Roles DCL en MySQL y Usuarios RBAC en la Web
+- **Roles DCL:** `rol_wms_admin`, `rol_wms_operador`, `rol_wms_auditor`, `rol_wms_consulta` (asignado a `'wms_web_lectura'@'localhost'`).
+- **Usuarios Web (`usuario_sistema`):** `admin` / `admin123` (`ADMIN`) y `usuario` / `usuario123` (`USUARIO`), con hash `PBKDF2-HMAC-SHA256` (`260,000` iteraciones).
